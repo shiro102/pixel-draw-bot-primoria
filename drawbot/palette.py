@@ -8,6 +8,7 @@ from drawbot.config import (
     MAX_SCROLL_STEPS,
     MIN_SWATCHES,
     PALETTE_FILE,
+    SWATCH_MAX_CHANNEL_ERROR,
     chosen_screen,
     drag_step,
     hex_depth,
@@ -179,7 +180,7 @@ def collect_palette_colors(box, first_shot):
 def color_index(color, ordered):
     """Index of color in the top-to-bottom picker list."""
     for index, existing in enumerate(ordered):
-        if colors_close(existing, color):
+        if tuple(existing) == tuple(color):
             return index
     best_index = 0
     best_distance = None
@@ -196,7 +197,9 @@ def _sq_distance(first, second):
 
 
 def palette_owns(measured, target, ordered):
-    """True when target is strictly the nearest saved color. A tie matches neither."""
+    """Require both an absolute RGB tolerance and an unambiguous nearest match."""
+    if max(abs(a - b) for a, b in zip(measured, target)) > SWATCH_MAX_CHANNEL_ERROR:
+        return False
     target_distance = _sq_distance(measured, target)
     for other in ordered:
         if other == target:
@@ -216,7 +219,7 @@ def find_swatch(box, color, ordered=None):
         if ordered:
             if not palette_owns(measured, color, ordered):
                 continue
-        elif not colors_close(measured, color):
+        elif max(abs(a - b) for a, b in zip(measured, color)) > SWATCH_MAX_CHANNEL_ERROR:
             continue
         distance = _sq_distance(measured, color)
         if best_distance is None or distance < best_distance:
@@ -346,13 +349,23 @@ def load_palette_colors(path=PALETTE_FILE):
 
     colors = []
     with handle:
-        for row in csv.DictReader(handle):
-            if row.get("r") and row.get("g") and row.get("b"):
-                colors.append((int(row["r"]), int(row["g"]), int(row["b"])))
-                continue
-            token = (row.get("hex") or "").lstrip("#")
-            if len(token) == 6:
-                colors.append((int(token[0:2], 16), int(token[2:4], 16), int(token[4:6], 16)))
+        for line_number, row in enumerate(csv.DictReader(handle), start=2):
+            try:
+                token = (row.get("hex") or "").strip().lstrip("#")
+                if all(row.get(k) not in (None, "") for k in ("r", "g", "b")):
+                    rgb = tuple(int(row[k]) for k in ("r", "g", "b"))
+                    if token and (len(token) != 6 or int(token, 16) != int.from_bytes(bytes(rgb), "big")):
+                        raise ValueError("hex/RGB mismatch")
+                elif len(token) == 6:
+                    rgb = tuple(int(token[i:i+2], 16) for i in (0, 2, 4))
+                else:
+                    raise ValueError("missing RGB")
+                if any(c < 0 or c > 255 for c in rgb):
+                    raise ValueError("RGB outside 0..255")
+            except (ValueError, TypeError, OverflowError) as exc:
+                raise ValueError(f"Invalid palette row {line_number}: {exc}") from exc
+            if rgb not in colors:
+                colors.append(rgb)
     return colors or None
 
 

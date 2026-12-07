@@ -1,14 +1,30 @@
 """Click each quantized pixel onto the game canvas."""
+import csv
+import math
 import time
+from pathlib import Path
 
-from drawbot.config import COLOR_SELECT_TIME, SWATCH_CLICK_DELAY
+from PIL import ImageGrab
+
+from drawbot.config import (COLOR_SELECT_TIME, SWATCH_CLICK_DELAY,
+                            PAINT_AUDIT_PATH, PAINT_CAPTURE_PATH)
 from drawbot.console import ask, say
 from drawbot.i18n import t
 from drawbot.palette import palette_center, reveal_swatch
-from drawbot.platform import pg
+from drawbot.platform import esc_pressed, pg
+
+
+class PaintingStopped(Exception):
+    """Raised when the user presses Escape during painting."""
 
 
 def draw_pixels(groups, top_left, step_x, step_y, palette_box=None, palette_colors=None):
+    if not math.isfinite(step_x) or not math.isfinite(step_y) or min(step_x, step_y) <= 0:
+        raise ValueError("Invalid canvas step")
+    if not groups:
+        return
+    if palette_box and (not palette_colors or not set(groups).issubset(set(map(tuple, palette_colors)))):
+        raise PaintingStopped("Painting colors do not match the loaded palette.")
     # Sort colors by number of pixels, largest first
     sorted_groups = sorted(groups.items(), key=lambda item: len(item[1]), reverse=True)
     first_swatch = True
@@ -23,6 +39,8 @@ def draw_pixels(groups, top_left, step_x, step_y, palette_box=None, palette_colo
         say("draw", hex_color, gap=True, rgb=color)
         say("draw", t("square_count", count=len(pixels)), rgb=color)
 
+        if esc_pressed():
+            raise PaintingStopped
         swatch_pos = reveal_swatch(palette_box, color, palette_colors) if palette_box else None
         if swatch_pos:
             swatch_x, swatch_y = swatch_pos
@@ -45,8 +63,39 @@ def draw_pixels(groups, top_left, step_x, step_y, palette_box=None, palette_colo
         first_swatch = False
 
         for x, y in pixels:
+            if esc_pressed():
+                raise PaintingStopped
             screen_x = round(top_left.x + x * step_x)
             screen_y = round(top_left.y + y * step_y)
             pg.click(screen_x, screen_y)
 
         say("ok", t("finished_color"))
+
+
+def save_paint_audit(groups, top_left, step_x, step_y, grid):
+    """Capture actual canvas pixels for diagnostics, not as proof of exact paint colors.
+
+    The game may light, shade or texture the canvas. Keep measured screen RGB
+    separate from requested palette RGB; never feed screen colors back automatically.
+    """
+    if not groups:
+        return
+    left = math.floor(top_left.x - step_x / 2)
+    top = math.floor(top_left.y - step_y / 2)
+    right = math.ceil(top_left.x + (grid - .5) * step_x)
+    bottom = math.ceil(top_left.y + (grid - .5) * step_y)
+    time.sleep(.3)
+    shot = ImageGrab.grab(bbox=(left, top, right, bottom), all_screens=True).convert("RGB")
+    sx, sy = shot.width / (right - left), shot.height / (bottom - top)
+    Path(PAINT_CAPTURE_PATH).parent.mkdir(parents=True, exist_ok=True)
+    shot.save(PAINT_CAPTURE_PATH)
+    Path(PAINT_AUDIT_PATH).parent.mkdir(parents=True, exist_ok=True)
+    with open(PAINT_AUDIT_PATH, "w", encoding="utf-8", newline="") as handle:
+        writer = csv.writer(handle)
+        writer.writerow(["x", "y", "expected_r", "expected_g", "expected_b", "screen_r", "screen_g", "screen_b"])
+        for color, pixels in groups.items():
+            for x, y in pixels:
+                px = min(shot.width-1, max(0, round((top_left.x + x*step_x-left)*sx)))
+                py = min(shot.height-1, max(0, round((top_left.y + y*step_y-top)*sy)))
+                writer.writerow([x,y,*color,*shot.getpixel((px,py))])
+    say("ok", f"Canvas audit saved: {PAINT_CAPTURE_PATH}, {PAINT_AUDIT_PATH}")

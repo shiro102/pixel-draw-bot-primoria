@@ -55,3 +55,12 @@ def virtual_screen_bounds():
     width = user32.GetSystemMetrics(78)     # SM_CXVIRTUALSCREEN
     height = user32.GetSystemMetrics(79)    # SM_CYVIRTUALSCREEN
     return origin_x, origin_y, origin_x + width, origin_y + height
+
+
+# Virtual-key code for the Q key (Windows).
+_VK_Q = 0x51
+
+
+def esc_pressed():
+    """Return True if Q is currently held down (global, no focus needed)."""
+    return bool(ctypes.windll.user32.GetAsyncKeyState(_VK_Q) & 0x8000)

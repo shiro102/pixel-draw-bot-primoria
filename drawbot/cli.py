@@ -1,9 +1,4 @@
 """Prompts and the run order: palette, image, canvas corners, then paint."""
-import time
-from types import SimpleNamespace
-
-from PIL import ImageGrab
-
 from drawbot.config import (
     COLORS,
     DEFAULT_GRID,
@@ -19,12 +14,11 @@ from drawbot.config import (
     use_screen,
 )
 from drawbot.console import ask, say
-from drawbot.corners import grab_region, snap_corners
-from drawbot.i18n import choose_language, fold, means_auto, means_manual_paint, means_remark, means_skip, t
+from drawbot.i18n import choose_language, fold, means_auto, means_manual_paint, t
 from drawbot.image_prep import group_pixels_by_color, prepare_image, save_preview
-from drawbot.painter import draw_pixels
+from drawbot.painter import PaintingStopped, draw_pixels, save_paint_audit
 from drawbot.palette import calibrate_palette, load_palette_colors, locate_palette_box
-from drawbot.platform import capture_position, compute_grid_steps, pg, virtual_screen_bounds
+from drawbot.platform import capture_position, compute_grid_steps
 
 
 def ask_screen():
@@ -98,65 +92,6 @@ def ask_grid():
         say("warn", t("warn_grid", count=len(GRID_OPTIONS), sizes=sizes))
 
 
-def _park_for_shot(box, bounds):
-    """Move the pointer off the photo so it is not read as a canvas edge."""
-    left, top, right, _bottom = box
-    vx0, vy0, vx1, vy1 = bounds
-    x = left - 40
-    if x <= vx0:
-        x = right + 40
-    x = min(max(x, vx0), max(vx0, vx1 - 1))
-    y = min(max(top + 20, vy0), max(vy0, vy1 - 1))
-    pg.moveTo(x, y)
-    time.sleep(0.12)
-
-
-def _grab_canvas(box, bounds):
-    left, top, right, bottom = box
-    width = max(1, right - left)
-    height = max(1, bottom - top)
-    _park_for_shot(box, bounds)
-    shot = ImageGrab.grab(bbox=(left, top, right, bottom), all_screens=True).convert("RGB")
-    return shot, (left, top), shot.width / width, shot.height / height
-
-
-def _snap_from_screen(top_left, bottom_right, grid):
-    """Photograph the hovered squares and snap them. One wider photo if the edge is cut off."""
-    bounds = virtual_screen_bounds()
-    result = None
-    for wider in (False, True):
-        box = grab_region(top_left, bottom_right, bounds, wider=wider)
-        image, origin, scale_x, scale_y = _grab_canvas(box, bounds)
-        result = snap_corners(
-            image,
-            top_left,
-            bottom_right,
-            grid,
-            origin,
-            scale_x,
-            scale_y,
-        )
-        if result["ok"] or result["reason"] != "bounds" or wider:
-            return result
-    return result
-
-
-def _point(pair):
-    return SimpleNamespace(x=pair[0], y=pair[1])
-
-
-def _snap_moved(hovered_top, hovered_bottom, snapped_top, snapped_bottom, step_x, step_y):
-    """True when the snap moved a corner more than half a square from where you hovered."""
-    slack = min(step_x, step_y) / 2
-    pairs = (
-        (hovered_top.x, hovered_top.y, snapped_top.x, snapped_top.y),
-        (hovered_bottom.x, hovered_bottom.y, snapped_bottom.x, snapped_bottom.y),
-    )
-    for hx, hy, sx, sy in pairs:
-        if abs(hx - sx) > slack or abs(hy - sy) > slack:
-            return True
-    return False
-
 
 def _report_measured_step(step_x, step_y, grid):
     """Print measured step, ideal reference at 110%, and whether each check passed."""
@@ -175,15 +110,6 @@ def _report_measured_step(step_x, step_y, grid):
     else:
         say("warn", t("square_step_ideal_off"))
 
-
-def _raw_steps(top_left, bottom_right, grid):
-    """Step sizes for the hovered points when those points already form a square."""
-    step_x, step_y = compute_grid_steps(top_left, bottom_right, grid)
-    span_x = abs(bottom_right.x - top_left.x)
-    span_y = abs(bottom_right.y - top_left.y)
-    if step_x > 0 and step_y > 0 and abs(span_x - span_y) <= min(step_x, step_y) / 2:
-        return step_x, step_y
-    return None
 
 
 def ask_paint_mode():
@@ -230,7 +156,7 @@ def main():
         tone_strength=1.0,
         remove_edge_white=False,
     )
-    save_preview(quantized_rgb, alpha_mask, output_path=PREVIEW_PATH, scale=20)
+    save_preview(quantized_rgb, alpha_mask, output_path=PREVIEW_PATH, scale=20, skip_background=SKIP_BACKGROUND)
 
     groups = group_pixels_by_color(
         quantized_rgb,
@@ -245,71 +171,53 @@ def main():
     while True:
         say("step", t("mark_canvas"), gap=True)
         say("hint", t("hint_scale_best"))
-        hovered_top = capture_position(t("hover_top_left"))
-        hovered_bottom = capture_position(t("hover_bottom_right"))
-        result = _snap_from_screen(hovered_top, hovered_bottom, grid)
-        if result["ok"]:
-            top_left = _point(result["top_left"])
-            bottom_right = _point(result["bottom_right"])
-            step_x = result["step_x"]
-            step_y = result["step_y"]
-            # If the measured step is within tolerance of the known ideal, snap
-            # it to the exact ideal value.  A sub-pixel error (e.g. 5.9 vs 6.0)
-            # accumulates over 128 columns and causes visible vertical drift.
-            if step_near_ideal(step_x, step_y, grid=grid):
-                ideal = ideal_square_step(grid=grid)
-                step_x = step_y = ideal
-            pg.moveTo(round(top_left.x), round(top_left.y))
-            adjusted = _snap_moved(
-                hovered_top, hovered_bottom, top_left, bottom_right, step_x, step_y
-            )
-            if adjusted:
-                say("warn", t("corners_adjusted"), gap=True)
-                say("hint", t("hint_corners_adjusted"))
-            _report_measured_step(step_x, step_y, grid)
-            if adjusted and means_remark(ask(t("ask_corner_continue"))):
-                continue
-            break
-        if result["reason"] == "square":
-            say("warn", t("squares_unequal"))
-            say("hint", t("hint_mark_again"))
-            continue
-        if result["reason"] == "grid":
-            say("warn", t("canvas_grid_mismatch", grid=grid))
-        else:
-            say("warn", t("canvas_edge_missing"))
-        if not means_skip(ask(t("ask_corner_skip"))):
-            continue
-        matched = _raw_steps(hovered_top, hovered_bottom, grid)
-        if matched is None:
-            say("warn", t("squares_unequal"))
-            say("hint", t("hint_mark_again"))
-            continue
-        step_x, step_y = matched
+        top_left = capture_position(t("hover_top_left"))
+        bottom_right = capture_position(t("hover_bottom_right"))
+
+        step_x, step_y = compute_grid_steps(top_left, bottom_right, grid)
         _report_measured_step(step_x, step_y, grid)
-        break
+        span_x = abs(bottom_right.x - top_left.x)
+        span_y = abs(bottom_right.y - top_left.y)
+        if (bottom_right.x > top_left.x and bottom_right.y > top_left.y
+                and step_x > 0 and step_y > 0
+                and abs(span_x - span_y) <= min(step_x, step_y) / 2):
+            say("ok", t("squares_match"))
+            break
+        say("warn", t("squares_unequal"))
+        say("hint", t("hint_mark_again"))
 
     if ask_paint_mode():
         if palette_box is None and palette:
             palette_box = locate_palette_box()
         elif palette_box is None:
-            palette_result = calibrate_palette()
-            if palette_result:
-                palette, palette_box = palette_result
+            say("warn", "No palette was loaded for this preview. Restart with a calibrated palette for automatic color selection.")
+            return
         if palette_box is None:
             say("hint", t("hint_table_unset"))
     else:
         palette_box = None
         say("hint", t("hint_click_yourself"))
 
+    say("hint", t("hint_esc_stop"))
     ask(t("ask_start"))
-    draw_pixels(
-        groups,
-        top_left,
-        step_x,
-        step_y,
-        palette_box=palette_box,
-        palette_colors=palette,
-    )
+    try:
+        draw_pixels(
+            groups,
+            top_left,
+            step_x,
+            step_y,
+            palette_box=palette_box,
+            palette_colors=palette,
+        )
+    except PaintingStopped as exc:
+        say("warn", t("painting_stopped"), gap=True)
+        if str(exc):
+            say("warn", str(exc))
+        return
+
+    try:
+        save_paint_audit(groups, top_left, step_x, step_y, grid)
+    except Exception as exc:
+        say("warn", f"Could not save canvas audit: {exc}")
 
     say("ok", t("painting_finished"), gap=True)

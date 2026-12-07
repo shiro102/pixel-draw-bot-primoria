@@ -86,3 +86,10 @@ MAX_SCROLL_STEPS = 24      # how far the picker can move before we stop
 # Background handling
 BACKGROUND_RGB = (255, 255, 255)  # assumed empty background
 SKIP_BACKGROUND = True            # True = don't draw background-colored pixels
+
+# Conservative input timing. Increase these if the game misses cells.
+PAINT_PRESS_TIME = 0.045
+PAINT_SETTLE_TIME = 0.045
+SWATCH_MAX_CHANNEL_ERROR = 8
+PAINT_AUDIT_PATH = "images/paint_audit.csv"
+PAINT_CAPTURE_PATH = "images/paint_capture.png"

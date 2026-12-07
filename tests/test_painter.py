@@ -11,7 +11,7 @@ def _draw(groups, reveal):
     top_left = SimpleNamespace(x=100, y=200)
     with patch("drawbot.painter.reveal_swatch", side_effect=reveal), \
          patch("drawbot.painter.palette_center", return_value=(10, 10)), \
-         patch("drawbot.painter.pg.click", side_effect=lambda x, y: clicks.append((x, y))), \
+         patch("drawbot.painter.pg.click", side_effect=lambda x, y, **kw: clicks.append((x, y))), \
          patch("drawbot.painter.time.sleep"), \
          patch("drawbot.painter.ask", return_value=""), \
          patch("drawbot.painter.say"):

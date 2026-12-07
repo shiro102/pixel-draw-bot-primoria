@@ -29,10 +29,11 @@ class MapImageToPaletteTests(unittest.TestCase):
             self.assertIn(tuple(pixel), allowed)
 
     def test_no_isolated_speckle_pixels(self):
-        """After mapping a flat-color block, no pixel should differ from all four neighbors."""
-        # 8×8 block of a single mid-tone; nearest color is deterministic.
+        """solid mode: flat-color block should have no isolated pixels."""
+        # Reference mode uses diffusion so isolated pixels are expected there;
+        # solid mode is the clean no-diffusion path.
         block = Image.new("RGB", (10, 10), (140, 95, 70))
-        result = map_image_to_palette(block, PALETTE)
+        result = map_image_to_palette(block, PALETTE, mode="solid")
         px = result.load()
         for y in range(1, result.height - 1):
             for x in range(1, result.width - 1):
