@@ -55,8 +55,10 @@ _TEXT = {
         "hint_scale_best": "Set the canvas height scale to 110% for the best result.",
         "hover_top_left": "Hover the center of the top-left square.",
         "hover_bottom_right": "Hover the center of the bottom-right square.",
-        "square_step": "Each square is about {step_x:.1f} across and {step_y:.1f} down.",
+        "square_step": "Each square is about {step_x:.1f} across and {step_y:.1f} down. Ideal at 110% height scale: {ideal:.1f} by {ideal:.1f}.",
         "squares_match": "Square width and height match.",
+        "square_step_ideal_ok": "Measured size matches the ideal for this screen and canvas.",
+        "square_step_ideal_off": "Measured size does not match the ideal. Set the canvas height scale to 110%.",
         "squares_unequal": "The squares are not equal. Width and height must match, or some lines will be skipped.",
         "hint_mark_again": "Set the canvas height scale so the grid is square, then mark the two corners again.",
         "canvas_edge_missing": "The canvas edge was not visible. Hover the corner squares again.",
@@ -64,7 +66,7 @@ _TEXT = {
         "ask_corner_skip": "Press Enter to mark both corners again, or type skip to use the hovered points.",
         "corners_adjusted": "Those squares were not the true corner cells. The pointer moved to the corrected corners.",
         "hint_corners_adjusted": "Aim at the center of the first and last squares on the next try.",
-        "ask_corner_remark": "Press Enter to mark both corners again, or type skip to keep the corrected corners.",
+        "ask_corner_continue": "Press Enter to continue with the corrected corners. Type again to mark both corners once more.",
         "hint_table_unset": "The color table was not set, so you will click each color yourself.",
         "hint_click_yourself": "You will click each color yourself.",
         "ask_start": "Click the game canvas, then press Enter to start painting.",
@@ -113,6 +115,7 @@ _TEXT = {
         "ask_use": "Use these colors? Press Enter for yes, N to try again, or type manual.",
         "saved_preview": "Saved a preview image: {path}",
         "saved_check": "Saved a color-table check: {path}",
+        "saved_palette_debug": "Saved a debug capture ({count} swatches found): {path}",
     },
     "vi": {
         "language_set": "Dùng tiếng Việt.",
@@ -143,8 +146,10 @@ _TEXT = {
         "hint_scale_best": "Đặt tỷ lệ chiều cao khung vẽ thành 110% để kết quả đúng nhất.",
         "hover_top_left": "Đưa chuột vào giữa ô góc trên bên trái.",
         "hover_bottom_right": "Đưa chuột vào giữa ô góc dưới bên phải.",
-        "square_step": "Mỗi ô rộng khoảng {step_x:.1f} và cao khoảng {step_y:.1f}.",
+        "square_step": "Mỗi ô rộng khoảng {step_x:.1f} và cao khoảng {step_y:.1f}. Lý tưởng ở tỷ lệ chiều cao 110%: {ideal:.1f} x {ideal:.1f}.",
         "squares_match": "Chiều rộng và chiều cao của ô khớp nhau.",
+        "square_step_ideal_ok": "Kích thước đo được khớp lý tưởng cho cửa sổ và khung vẽ này.",
+        "square_step_ideal_off": "Kích thước đo được không khớp lý tưởng. Hãy đặt tỷ lệ chiều cao khung vẽ thành 110%.",
         "squares_unequal": "Các ô không đều. Chiều rộng và chiều cao phải bằng nhau, nếu không một số dòng sẽ bị bỏ qua.",
         "hint_mark_again": "Chỉnh tỷ lệ chiều cao khung vẽ cho đến khi các ô vuông, rồi đánh dấu lại hai góc.",
         "canvas_edge_missing": "Không thấy mép khung vẽ. Hãy đưa chuột vào các ô góc lần nữa.",
@@ -152,7 +157,7 @@ _TEXT = {
         "ask_corner_skip": "Nhấn Enter để đánh dấu lại hai góc, hoặc gõ bỏ qua để dùng các điểm vừa trỏ.",
         "corners_adjusted": "Các ô đó không phải ô góc thật. Chuột đã được đưa tới ô góc đã chỉnh.",
         "hint_corners_adjusted": "Lần sau hãy nhắm vào giữa ô đầu tiên và ô cuối cùng trên lưới.",
-        "ask_corner_remark": "Nhấn Enter để đánh dấu lại hai góc, hoặc gõ bỏ qua để giữ ô góc đã chỉnh.",
+        "ask_corner_continue": "Nhấn Enter để tiếp tục với ô góc đã chỉnh. Gõ lai để đánh dấu hai góc một lần nữa.",
         "hint_table_unset": "Chưa xác định được bảng màu, nên bạn sẽ tự bấm từng màu.",
         "hint_click_yourself": "Bạn sẽ tự bấm từng màu.",
         "ask_start": "Bấm vào khung vẽ trong game, rồi nhấn Enter để bắt đầu vẽ.",
@@ -201,6 +206,7 @@ _TEXT = {
         "ask_use": "Dùng các màu này? Nhấn Enter nếu có, gõ N để thử lại, hoặc gõ thu cong để chọn màu bằng tay.",
         "saved_preview": "Đã lưu ảnh xem trước: {path}",
         "saved_check": "Đã lưu ảnh kiểm tra bảng màu: {path}",
+        "saved_palette_debug": "Đã lưu ảnh gỡ lỗi (tìm thấy {count} ô màu): {path}",
     },
 }
 
@@ -214,6 +220,7 @@ _MANUAL_PAINT = {"2", "m", "manual", "n", "no", "khong", "ko", "thu cong", "chon
 _NO = {"n", "no", "khong", "ko"}
 _MANUAL = {"m", "manual", "thu cong", "chon tay"}
 _SKIP = {"skip", "s", "bo qua"}
+_REMARK = {"again", "retry", "remark", "mark", "lai", "lam lai", "danh dau lai"}
 
 
 def language():
@@ -268,6 +275,11 @@ def means_manual(choice):
 def means_skip(choice):
     """True when the hovered canvas points should be kept as they are."""
     return fold(choice) in _SKIP
+
+
+def means_remark(choice):
+    """True when the canvas corners should be marked again."""
+    return fold(choice) in _REMARK
 
 
 def means_stop(choice):

@@ -14,11 +14,13 @@ from drawbot.config import (
     PREVIEW_PATH,
     SCREEN_OPTIONS,
     SKIP_BACKGROUND,
+    ideal_square_step,
+    step_near_ideal,
     use_screen,
 )
 from drawbot.console import ask, say
 from drawbot.corners import grab_region, snap_corners
-from drawbot.i18n import choose_language, fold, means_auto, means_manual_paint, means_skip, t
+from drawbot.i18n import choose_language, fold, means_auto, means_manual_paint, means_remark, means_skip, t
 from drawbot.image_prep import group_pixels_by_color, prepare_image, save_preview
 from drawbot.painter import draw_pixels
 from drawbot.palette import calibrate_palette, load_palette_colors, locate_palette_box
@@ -156,6 +158,24 @@ def _snap_moved(hovered_top, hovered_bottom, snapped_top, snapped_bottom, step_x
     return False
 
 
+def _report_measured_step(step_x, step_y, grid):
+    """Print measured step, ideal reference at 110%, and whether each check passed."""
+    ideal = ideal_square_step(grid)
+    say(
+        "ok",
+        t("square_step", step_x=step_x, step_y=step_y, ideal=ideal),
+        gap=True,
+    )
+    if abs(step_x - step_y) <= min(step_x, step_y) / 2:
+        say("ok", t("squares_match"))
+    else:
+        say("warn", t("squares_unequal"))
+    if step_near_ideal(step_x, step_y, ideal):
+        say("ok", t("square_step_ideal_ok"))
+    else:
+        say("warn", t("square_step_ideal_off"))
+
+
 def _raw_steps(top_left, bottom_right, grid):
     """Step sizes for the hovered points when those points already form a square."""
     step_x, step_y = compute_grid_steps(top_left, bottom_right, grid)
@@ -201,7 +221,15 @@ def main():
             palette, palette_box = palette_result
 
     say("step", t("preparing"), gap=True)
-    quantized_rgb, alpha_mask = prepare_image(IMAGE_PATH, grid, COLORS, palette=palette)
+    # Match the full-frame, palette-aware reference preview settings.
+    quantized_rgb, alpha_mask = prepare_image(
+        IMAGE_PATH,
+        grid=grid,
+        colors=len(palette) if palette else COLORS,
+        palette=palette,
+        tone_strength=1.0,
+        remove_edge_white=False,
+    )
     save_preview(quantized_rgb, alpha_mask, output_path=PREVIEW_PATH, scale=20)
 
     groups = group_pixels_by_color(
@@ -225,14 +253,22 @@ def main():
             bottom_right = _point(result["bottom_right"])
             step_x = result["step_x"]
             step_y = result["step_y"]
+            # If the measured step is within tolerance of the known ideal, snap
+            # it to the exact ideal value.  A sub-pixel error (e.g. 5.9 vs 6.0)
+            # accumulates over 128 columns and causes visible vertical drift.
+            if step_near_ideal(step_x, step_y, grid=grid):
+                ideal = ideal_square_step(grid=grid)
+                step_x = step_y = ideal
             pg.moveTo(round(top_left.x), round(top_left.y))
-            say("ok", t("square_step", step_x=step_x, step_y=step_y), gap=True)
-            say("ok", t("squares_match"))
-            if _snap_moved(hovered_top, hovered_bottom, top_left, bottom_right, step_x, step_y):
-                say("warn", t("corners_adjusted"))
+            adjusted = _snap_moved(
+                hovered_top, hovered_bottom, top_left, bottom_right, step_x, step_y
+            )
+            if adjusted:
+                say("warn", t("corners_adjusted"), gap=True)
                 say("hint", t("hint_corners_adjusted"))
-                if not means_skip(ask(t("ask_corner_remark"))):
-                    continue
+            _report_measured_step(step_x, step_y, grid)
+            if adjusted and means_remark(ask(t("ask_corner_continue"))):
+                continue
             break
         if result["reason"] == "square":
             say("warn", t("squares_unequal"))
@@ -244,14 +280,13 @@ def main():
             say("warn", t("canvas_edge_missing"))
         if not means_skip(ask(t("ask_corner_skip"))):
             continue
-        matched = _raw_steps(top_left, bottom_right, grid)
+        matched = _raw_steps(hovered_top, hovered_bottom, grid)
         if matched is None:
             say("warn", t("squares_unequal"))
             say("hint", t("hint_mark_again"))
             continue
         step_x, step_y = matched
-        say("ok", t("square_step", step_x=step_x, step_y=step_y), gap=True)
-        say("ok", t("squares_match"))
+        _report_measured_step(step_x, step_y, grid)
         break
 
     if ask_paint_mode():

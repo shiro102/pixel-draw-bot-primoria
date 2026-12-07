@@ -45,11 +45,36 @@ def chosen_screen():
 
 GRID_OPTIONS = (16, 32, 64, 128)
 DEFAULT_GRID = 32
+# Total canvas span in screen pixels at 110% height scale.
+# Measured on a real 2560×1440 screen: 128-grid step = 6.0 px → span = 768 px.
+# 1920×1080 scales by 1080/1440 = 0.75 → span = 576 px (step = 4.5 for 128).
+_CANVAS_SPAN_110 = {
+    (1920, 1080): 576.0,   # 4.5 px/cell × 128
+    (2560, 1440): 768.0,   # 6.0 px/cell × 128  (confirmed by measurement)
+}
+IDEAL_STEP_TOLERANCE = 0.12
+
+
+def ideal_square_step(grid=None, screen=None):
+    """Expected on-screen step at 110% height scale for this window and grid."""
+    grid = grid if grid is not None else DEFAULT_GRID
+    screen = screen if screen is not None else chosen_screen()
+    span = _CANVAS_SPAN_110[screen]
+    return span / grid
+
+
+def step_near_ideal(step_x, step_y, ideal=None, grid=None, screen=None):
+    """True when both steps are close to the 110% reference size."""
+    if ideal is None:
+        ideal = ideal_square_step(grid=grid, screen=screen)
+    limit = max(ideal * IDEAL_STEP_TOLERANCE, 0.05)
+    return abs(step_x - ideal) <= limit and abs(step_y - ideal) <= limit
 COLORS = 24                # used only if you skip automatic palette picking
 IMAGES_DIR = "images"
 IMAGE_PATH = "images/drawing.png"  # input image
 PREVIEW_PATH = "images/preview.png"
 PALETTE_PREVIEW_PATH = "images/palette_preview.png"
+PALETTE_CAPTURE_DEBUG_PATH = "images/palette_capture_debug.png"
 PALETTE_FILE = "palette_colors.csv"  # fixed picker colors, so extraction can be skipped
 CLICK_DELAY = 0.03         # mouse pause between clicks
 COUNTDOWN = 5              # seconds before reading a mouse position

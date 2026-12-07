@@ -113,6 +113,7 @@ Pictures live in the `images` folder. The color list stays in the project folder
 | `images/drawing.png` | The picture to paint. Replace this file with your own art. |
 | `images/preview.png` | A large copy of the grid the bot will paint. Written every run. |
 | `images/palette_preview.png` | A check image from a color scan, with a magenta dot on each swatch. |
+| `images/palette_capture_debug.png` | The last failed color-table grab. Magenta dots mark swatches the bot did find. |
 | `palette_colors.csv` | The 250 picker colors, saved so later runs skip the scan. |
 
 ### Before you start
@@ -296,7 +297,7 @@ If you stop in the middle, the squares already clicked stay painted. Start a new
 
 **The colors in the game do not match the preview.** Delete `palette_colors.csv` and run again so the bot scans the hex table. Check `images/palette_preview.png` before you accept the new colors.
 
-**The scan says it needs more colors, or the photo is black.** The game window must be the size you chose for the screen, and it must be in front. Hover the outer top-left corner of the hex table, just outside the first color, not the middle of a swatch. Leave the mouse still during the countdown.
+**The scan says it needs more colors, or the photo is black.** The game window must be the size you chose for the screen, and it must be in front. Hover the outer top-left corner of the hex table, just outside the first color, not the middle of a swatch. Leave the mouse still during the countdown. Open `images/palette_capture_debug.png` to see what the bot photographed and how many swatches it found.
 
 **The list does not scroll.** Click the color table once so the game is in front, then run that step again. The bot drags with the left button. Do not scroll the list with the wheel while it is working. The wheel zooms the picture.
 
@@ -446,6 +447,7 @@ Các tệp ảnh được lưu trong thư mục `images`, còn danh sách màu �
 | `images/drawing.png` | Ảnh gốc cần vẽ. Thay tệp này bằng ảnh của bạn. |
 | `images/preview.png` | Ảnh xem trước được phóng to để bạn kiểm tra hình mà bot sẽ vẽ. Tệp được tạo lại mỗi lần chạy. |
 | `images/palette_preview.png` | Ảnh dùng để kiểm tra kết quả quét bảng màu. Mỗi ô màu được đánh dấu bằng một chấm hồng tím (magenta). |
+| `images/palette_capture_debug.png` | Lần chụp bảng màu gần nhất bị lỗi. Chấm magenta là các ô màu bot đã nhận ra. |
 | `palette_colors.csv` | Danh sách 250 màu trong game, được lưu lại để bot không phải quét bảng màu ở những lần chạy sau. |
 
 ### Trước khi bắt đầu
@@ -629,7 +631,7 @@ Nếu dừng giữa chừng, những ô đã tô vẫn được giữ nguyên tr
 
 **Màu trong game không giống với ảnh xem trước.** Xóa `palette_colors.csv` rồi chạy lại bot để quét lại bảng màu. Kiểm tra `images/palette_preview.png` trước khi xác nhận sử dụng bảng màu mới.
 
-**Bot báo không đủ số ô màu hoặc ảnh chụp bảng màu bị đen.** Đảm bảo cửa sổ game có đúng độ phân giải đã chọn khi chạy bot và không bị cửa sổ khác che khuất. Đặt con trỏ ở góc trên bên trái, sát mép ngoài của ô màu đầu tiên, không đặt giữa ô màu. Giữ nguyên vị trí chuột trong thời gian đếm ngược.
+**Bot báo không đủ số ô màu hoặc ảnh chụp bảng màu bị đen.** Đảm bảo cửa sổ game có đúng độ phân giải đã chọn khi chạy bot và không bị cửa sổ khác che khuất. Đặt con trỏ ở góc trên bên trái, sát mép ngoài của ô màu đầu tiên, không đặt giữa ô màu. Giữ nguyên vị trí chuột trong thời gian đếm ngược. Mở `images/palette_capture_debug.png` để xem ảnh bot vừa chụp và số ô màu đã nhận ra.
 
 **Danh sách màu không cuộn được.** Nhấp vào bảng màu một lần để đưa cửa sổ game lên phía trước, sau đó thử lại bước đó. Bot cuộn danh sách bằng cách giữ và kéo chuột trái. Không sử dụng con lăn chuột khi bot đang hoạt động, vì thao tác này sẽ phóng to hoặc thu nhỏ hình vẽ.
 

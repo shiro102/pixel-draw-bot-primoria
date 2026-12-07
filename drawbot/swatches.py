@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from drawbot.config import PALETTE_PREVIEW_PATH, SCROLL_MATCH
+from drawbot.config import PALETTE_CAPTURE_DEBUG_PATH, PALETTE_PREVIEW_PATH, SCROLL_MATCH
 from drawbot.console import say
 from drawbot.i18n import t
 
@@ -85,7 +85,11 @@ def detect_swatches(image):
 
             box_w = max_x - min_x + 1
             box_h = max_y - min_y + 1
-            if count < 30 or box_w == 0 or box_h == 0:
+            # A hex swatch is at least 0.4 % of the image area.  Noise patches
+            # and tiny uniform specks are much smaller and must not skew the
+            # median used later to identify the typical swatch size.
+            min_pixels = max(30, int(width * height * 0.004))
+            if count < min_pixels or box_w == 0 or box_h == 0:
                 continue
 
             aspect = box_w / box_h
@@ -137,6 +141,19 @@ def detect_swatches(image):
         })
 
     return kept
+
+
+def save_palette_capture_debug(image, swatches, output_path=PALETTE_CAPTURE_DEBUG_PATH):
+    """Save one failed capture with a magenta dot on each swatch that was found."""
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    frame = image.convert("RGB").copy()
+    draw = ImageDraw.Draw(frame)
+    for swatch in swatches:
+        x = swatch["x"]
+        y = swatch["y"]
+        draw.ellipse((x - 5, y - 5, x + 5, y + 5), outline=(255, 0, 255), width=2)
+    frame.save(output_path)
+    say("hint", t("saved_palette_debug", path=output_path, count=len(swatches)))
 
 
 def save_palette_preview(pages, output_path=PALETTE_PREVIEW_PATH):

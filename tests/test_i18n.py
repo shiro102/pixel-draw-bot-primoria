@@ -13,6 +13,7 @@ from drawbot.i18n import (
     means_manual,
     means_manual_paint,
     means_no,
+    means_remark,
     means_skip,
     set_language,
     t,
@@ -46,6 +47,9 @@ class LanguageTests(unittest.TestCase):
         self.assertTrue(means_skip("bỏ qua"))
         self.assertTrue(means_skip("skip"))
         self.assertFalse(means_skip(""))
+        self.assertTrue(means_remark("lại"))
+        self.assertTrue(means_remark("again"))
+        self.assertFalse(means_remark(""))
         self.assertEqual(fold("2560 nhân 1440"), "2560 nhan 1440")
 
     def test_enter_keeps_english_and_2_selects_vietnamese(self):

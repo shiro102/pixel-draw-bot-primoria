@@ -21,6 +21,7 @@ from drawbot.swatches import (
     detect_swatches,
     image_is_blank,
     images_similar,
+    save_palette_capture_debug,
     save_palette_preview,
 )
 
@@ -377,6 +378,7 @@ def capture_palette_view():
         time.sleep(0.3)
         shot = ImageGrab.grab(bbox=(left, top, right, bottom), all_screens=True).convert("RGB")
         if image_is_blank(shot):
+            save_palette_capture_debug(shot, [])
             say("problem", t("black_area"))
             retry = ask(t("point_again"))
             if means_stop(retry):
@@ -385,6 +387,7 @@ def capture_palette_view():
 
         found = detect_swatches(shot)
         if len(found) < MIN_SWATCHES:
+            save_palette_capture_debug(shot, found)
             say("problem", t("need_colors", count=MIN_SWATCHES))
             width, height = chosen_screen()
             retry = ask(t("point_corner", width=width, height=height))
