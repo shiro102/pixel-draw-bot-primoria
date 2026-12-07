@@ -6,6 +6,7 @@ from PIL import Image, ImageDraw
 
 from drawbot.config import PALETTE_PREVIEW_PATH, SCROLL_MATCH
 from drawbot.console import say
+from drawbot.i18n import t
 
 
 def detect_swatches(image):
@@ -163,7 +164,7 @@ def save_palette_preview(pages, output_path=PALETTE_PREVIEW_PATH):
         sheet.paste(frame, (0, cursor_y))
         cursor_y += frame.height + gap
     sheet.save(output_path)
-    say("ok", f"Saved a color-table check: {output_path}")
+    say("ok", t("saved_check", path=output_path))
 
 
 def colors_close(first, second, tolerance=SCROLL_MATCH):

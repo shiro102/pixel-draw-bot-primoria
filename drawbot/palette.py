@@ -14,6 +14,7 @@ from drawbot.config import (
     palette_capture_size,
 )
 from drawbot.console import ask, say
+from drawbot.i18n import means_manual, means_no, means_stop, t
 from drawbot.platform import capture_position, pg, virtual_screen_bounds
 from drawbot.swatches import (
     colors_close,
@@ -141,8 +142,8 @@ def collect_palette_colors(box, first_shot):
         return added
 
     visible = absorb(first_shot)
-    say("ok", f"{visible} colors are already on screen.")
-    say("step", "Dragging the color list down for the rest.")
+    say("ok", t("colors_on_screen", count=visible))
+    say("step", t("drag_down_rest"))
 
     # Click the picker so the drag reaches the game, not the console.
     center_x, center_y = palette_center(box)
@@ -156,12 +157,12 @@ def collect_palette_colors(box, first_shot):
         nxt = scroll_once(box, shot, -1)
         if nxt is None:
             if not moved:
-                say("warn", "The color list did not move. Click the color table once so the game is in front, then run this step again.")
+                say("warn", t("list_did_not_move"))
             break
         moved = True
         shot = nxt
         added = absorb(shot)
-        say("step", f"Moved. {added} new colors, {len(colors)} in total.")
+        say("step", t("moved_colors", added=added, count=len(colors)))
         if added == 0:
             empty_drags += 1
             if empty_drags >= 2:
@@ -169,7 +170,7 @@ def collect_palette_colors(box, first_shot):
         else:
             empty_drags = 0
 
-    say("step", "Dragging the color list back to the top.")
+    say("step", t("drag_back_top"))
     scroll_palette_to_end(box, +1)
     return colors, pages
 
@@ -233,8 +234,8 @@ def search_direction(box, color, shot, direction, ordered=None):
     for _step in range(MAX_SCROLL_STEPS):
         nxt = scroll_once(box, shot, direction)
         if nxt is None:
-            end = "bottom" if direction < 0 else "top"
-            say("hint", f"The color list is at the {end}.")
+            end = t("end_bottom") if direction < 0 else t("end_top")
+            say("hint", t("list_at_end", end=end))
             return None, shot
         shot = nxt
         found = find_swatch(box, color, ordered)
@@ -278,21 +279,21 @@ def reveal_swatch(box, color, ordered=None):
         found, shot = search_direction(box, color, shot, -1)
         if found:
             return found
-        say("step", "Dragging the color list up.")
+        say("step", t("drag_up"))
         found, _shot = search_direction(box, color, shot, +1)
         return found
 
     visible = [swatch["color"] for swatch in screen_swatches(box, shot, scale_x, scale_y)]
     direction, target_index = scroll_direction(color, ordered, visible)
-    way = "up" if direction > 0 else "down"
-    say("step", f"Dragging the color list {way}. This color is number {target_index + 1} on the list.")
+    way = t("way_up") if direction > 0 else t("way_down")
+    say("step", t("drag_way", way=way, number=target_index + 1))
     found, shot = search_direction(box, color, shot, direction, ordered)
     if found:
         return found
 
     other = -direction
-    way = "up" if other > 0 else "down"
-    say("step", f"Dragging the color list {way}.")
+    way = t("way_up") if other > 0 else t("way_down")
+    say("step", t("drag_way_only", way=way))
     found, _shot = search_direction(box, color, shot, other, ordered)
     return found
 
@@ -332,7 +333,7 @@ def save_palette_colors(colors, path=PALETTE_FILE):
                 green,
                 blue,
             ])
-    say("ok", f"Saved {len(colors)} colors to {path}.")
+    say("ok", t("saved_colors", count=len(colors), path=path))
 
 
 def load_palette_colors(path=PALETTE_FILE):
@@ -359,18 +360,16 @@ def capture_palette_view():
     Ask for the hex-table corner and photograph that area once.
     Returns (screenshot, box), or None to pick colors by hand.
     """
-    say("hint", "Leave the drawing screen open, with the color list visible.", gap=True)
+    say("hint", t("leave_screen"), gap=True)
     while True:
-        anchor = capture_position(
-            "Hover the top-left corner of the color table, just outside the first color."
-        )
+        anchor = capture_position(t("hover_table"))
         left, top, right, bottom = palette_capture_box(anchor)
         width = right - left
         height = bottom - top
         if width < 30 or height < 30:
-            say("problem", "That corner is off the screen.")
-            retry = ask("Try again? Press Enter to try again, N for no, or type manual.").lower()
-            if retry in ("n", "no", "manual", "m"):
+            say("problem", t("corner_off"))
+            retry = ask(t("try_again"))
+            if means_stop(retry):
                 return None
             continue
 
@@ -378,21 +377,18 @@ def capture_palette_view():
         time.sleep(0.3)
         shot = ImageGrab.grab(bbox=(left, top, right, bottom), all_screens=True).convert("RGB")
         if image_is_blank(shot):
-            say("problem", "That area came back black, so no colors could be read.")
-            retry = ask("Leave the game window in front and point at the color table again. Press Enter to try again, N for no, or type manual.").lower()
-            if retry in ("n", "no", "manual", "m"):
+            say("problem", t("black_area"))
+            retry = ask(t("point_again"))
+            if means_stop(retry):
                 return None
             continue
 
         found = detect_swatches(shot)
         if len(found) < MIN_SWATCHES:
-            say("problem", f"Need at least {MIN_SWATCHES} colors in view.")
+            say("problem", t("need_colors", count=MIN_SWATCHES))
             width, height = chosen_screen()
-            retry = ask(
-                f"Point at the outer top-left corner of the color table. The game window should be {width} by {height}. "
-                "Press Enter to try again, N for no, or type manual."
-            ).lower()
-            if retry in ("n", "no", "manual", "m"):
+            retry = ask(t("point_corner", width=width, height=height))
+            if means_stop(retry):
                 return None
             continue
 
@@ -401,9 +397,9 @@ def capture_palette_view():
 
 def locate_palette_box():
     """Find the on-screen hex table without reading its colors again."""
-    say("step", "Automatic mode.", gap=True)
-    say("warn", "You are in automatic mode. Choose where the color table is, so the program can click each color.")
-    say("hint", f"Colors are already saved in {PALETTE_FILE}.")
+    say("step", t("automatic_mode"), gap=True)
+    say("warn", t("automatic_warn"))
+    say("hint", t("colors_saved_in", path=PALETTE_FILE))
     captured = capture_palette_view()
     if captured is None:
         return None
@@ -416,14 +412,14 @@ def calibrate_palette():
     Screenshot the hex table from the corner you hover, then scroll for the rest.
     Returns (colors, capture box), or None to pick by hand.
     """
-    say("step", "Read the colors from the game.", gap=True)
-    say("hint", "They are not saved yet, so this run will read them once.")
+    say("step", t("read_colors"), gap=True)
+    say("hint", t("not_saved_yet"))
     width, height = chosen_screen()
-    say("hint", f"The game window should be {width} by {height}, so the color table is full size.")
-    say("hint", "The monitor itself can be a different size.")
-    say("hint", "If you skip this, you will pick each color by hand.")
-    choice = ask("Read the colors from the game? Press Enter for yes, or N for no.").lower()
-    if choice in ("n", "no"):
+    say("hint", t("window_full", width=width, height=height))
+    say("hint", t("monitor_different"))
+    say("hint", t("skip_pick_by_hand"))
+    choice = ask(t("ask_read"))
+    if means_no(choice):
         return None
 
     while True:
@@ -434,12 +430,12 @@ def calibrate_palette():
         colors, pages = collect_palette_colors(box, shot)
         save_palette_preview(pages)
         save_palette_colors(colors)
-        say("ok", f"Found {len(colors)} colors.")
+        say("ok", t("found_colors", count=len(colors)))
 
-        answer = ask("Use these colors? Press Enter for yes, N to try again, or type manual.").lower()
-        if answer in ("n", "no"):
+        answer = ask(t("ask_use"))
+        if means_no(answer):
             continue
-        if answer in ("manual", "m"):
+        if means_manual(answer):
             return None
 
         return colors, box

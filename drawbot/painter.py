@@ -3,6 +3,7 @@ import time
 
 from drawbot.config import COLOR_SELECT_TIME, SWATCH_CLICK_DELAY
 from drawbot.console import ask, say
+from drawbot.i18n import t
 from drawbot.palette import palette_center, reveal_swatch
 from drawbot.platform import pg
 
@@ -20,12 +21,12 @@ def draw_pixels(groups, top_left, step_x, step_y, palette_box=None, palette_colo
     for color, pixels in sorted_groups:
         hex_color = "#{:02X}{:02X}{:02X}".format(*color)
         say("draw", hex_color, gap=True, rgb=color)
-        say("draw", f"{len(pixels)} squares", rgb=color)
+        say("draw", t("square_count", count=len(pixels)), rgb=color)
 
         swatch_pos = reveal_swatch(palette_box, color, palette_colors) if palette_box else None
         if swatch_pos:
             swatch_x, swatch_y = swatch_pos
-            say("step", "Clicking that color in the palette.")
+            say("step", t("clicking_swatch"))
             pg.click(swatch_x, swatch_y)
             # The first color's click can also focus the game, so click that swatch once more.
             # A color chosen by hand still uses that first turn.
@@ -35,10 +36,10 @@ def draw_pixels(groups, top_left, step_x, step_y, palette_box=None, palette_colo
             time.sleep(SWATCH_CLICK_DELAY)
         else:
             if palette_box:
-                say("warn", "The program cannot choose this color. Please choose it manually.")
-            ask(f"Select this color in the game, then press Enter. Painting starts {COLOR_SELECT_TIME} seconds later.")
+                say("warn", t("cannot_choose"))
+            ask(t("select_color", seconds=COLOR_SELECT_TIME))
             for i in range(COLOR_SELECT_TIME, 0, -1):
-                say("wait", f"Painting starts in {i}...")
+                say("wait", t("painting_starts", i=i))
                 time.sleep(1)
 
         first_swatch = False
@@ -48,4 +49,4 @@ def draw_pixels(groups, top_left, step_x, step_y, palette_box=None, palette_colo
             screen_y = round(top_left.y + y * step_y)
             pg.click(screen_x, screen_y)
 
-        say("ok", "Finished this color.")
+        say("ok", t("finished_color"))

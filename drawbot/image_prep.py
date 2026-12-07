@@ -6,6 +6,7 @@ from PIL import Image, ImageChops, ImageEnhance, ImageFilter, ImageOps
 
 from drawbot.config import BACKGROUND_RGB, PREVIEW_PATH
 from drawbot.console import say
+from drawbot.i18n import t
 
 
 def crop_content(img_rgba, white_threshold=245, diff_threshold=30):
@@ -170,7 +171,7 @@ def save_preview(quantized_rgb, alpha_mask, output_path=PREVIEW_PATH, scale=20):
         Image.Resampling.NEAREST
     )
     merged.save(output_path)
-    say("ok", f"Saved a preview image: {output_path}")
+    say("ok", t("saved_preview", path=output_path))
 
 
 def is_background_color(color):

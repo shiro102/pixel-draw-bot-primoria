@@ -8,6 +8,7 @@ import time
 
 from drawbot.config import CLICK_DELAY, COUNTDOWN
 from drawbot.console import ask, say
+from drawbot.i18n import t
 
 
 def enable_dpi_awareness():
@@ -30,13 +31,13 @@ pg.PAUSE = CLICK_DELAY
 
 
 def capture_position(message, countdown=COUNTDOWN):
-    ask(f"{message} Press Enter, then move the mouse if you need to.")
+    ask(t("capture_ask", message=message))
     for i in range(countdown, 0, -1):
-        say("wait", f"Reading the spot in {i}...")
+        say("wait", t("reading_spot", i=i))
         time.sleep(1)
 
     pos = pg.position()
-    say("ok", "Got it.")
+    say("ok", t("got_it"))
     return pos
 
 

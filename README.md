@@ -1,8 +1,19 @@
 # Pixel Draw Bot
 
+## Language / Ngôn ngữ
+
+Choose a language for this page. The same guide is written twice.
+
+- [English](#english)
+- [Tiếng Việt](#tieng-viet)
+
+Bạn có thể đọc hướng dẫn này bằng tiếng Anh hoặc tiếng Việt. Nội dung của hai bản là như nhau.
+
+## English
+
 Pixel Draw Bot paints `images/drawing.png` onto the Primoria drawing canvas. It clicks one grid square at a time, using the colors from the in-game hex picker.
 
-Run it from this folder:
+Get the project folder first. Two ways are in [Get the code](#get-the-code). Then run it from that folder:
 
 ```text
 python draw-bot.py
@@ -10,15 +21,55 @@ python draw-bot.py
 
 The game window should be **1920×1080** or **2560×1440**. Set the canvas height scale to **110%** so the grid is square. The monitor can be a different size from the game window.
 
-## What you need
+### Get the code
+
+Copy the project with Git, or download a ZIP from GitHub. Either way gives you the same files. Afterward, open a terminal in the project folder. The later steps expect you to be in that folder.
+
+#### Download ZIP (For non-tech users)
+
+1. Open the project page: [https://github.com/shiro102/pixel-draw-bot-primoria](https://github.com/shiro102/pixel-draw-bot-primoria).
+2. Click the green **Code** button.
+3. Click **Download ZIP**.
+4. Find `pixel-draw-bot-primoria-main.zip` in your Downloads folder.
+5. In File Explorer, right-click that file, choose **Extract All…**, then click **Extract**.
+6. Open the new folder named `pixel-draw-bot-primoria-main`. That is the project folder. Open a terminal there for the steps below.
+
+#### With Git (For tech users)
+
+Git is the program that copies the project from GitHub. Install it once, then use the clone commands.
+
+1. Open [https://git-scm.com/download/win](https://git-scm.com/download/win).
+2. The Windows installer starts downloading. The page also has a link you can click to download that installer yourself.
+3. Run the downloaded file. Its name starts with `Git-` and ends with `.exe`.
+4. Click **Next** through the installer. On the **Adjusting your PATH environment** step, leave **Git from the command line and also from 3rd-party software** selected. That choice is already marked, and it makes `git` work in the terminal.
+5. Click **Install**, then **Finish**.
+6. Close any terminal you already have open, then open a new one. A terminal that was already running will not see Git.
+7. Check that Git is available:
+
+   ```text
+   git --version
+   ```
+
+   You should see a version number, such as `git version 2.47.1`.
+
+8. Move to the folder where you want the project, then copy it:
+
+   ```text
+   git clone https://github.com/shiro102/pixel-draw-bot-primoria.git
+   cd pixel-draw-bot-primoria
+   ```
+
+`cd` enters the project folder. Stay there for the install and run steps below.
+
+### What you need
 
 - Windows.
 - Python 3, installed from the Microsoft Store (steps below).
-- [Pillow](https://pypi.org/project/pillow/) and [PyAutoGUI](https://pypi.org/project/PyAutoGUI/).
+- Pillow and PyAutoGUI, installed with the one command in the steps below.
 - Primoria open on the drawing screen, with the hex color table visible.
 - Your picture saved as `images/drawing.png`. That name is fixed.
 
-### Install Python from the Microsoft Store
+#### Install Python from the Microsoft Store
 
 1. Open the **Microsoft Store**.
 2. Search for **Python 3.13**. If that is not listed, search for **Python 3.12**.
@@ -33,17 +84,27 @@ The game window should be **1920×1080** or **2560×1440**. Set the canvas heigh
 
    You should see a version number, such as `Python 3.13.x`.
 
-### Install the two libraries
+#### Install the two libraries
 
-In that same terminal, from this folder, install Pillow and PyAutoGUI:
+Pillow and PyAutoGUI are the two add-ons the bot needs. Install them once, from the project folder.
 
-```text
-pip install pillow pyautogui
-```
+1. In File Explorer, open the project folder. You should see `draw-bot.py` in the file list.
+2. Click the address bar. That is the box at the top that shows the folder path.
+3. Type `powershell` and press Enter. A window opens, already in this folder.
+4. Copy the next line, click the window, paste it, and press Enter:
 
-Keep this terminal in front until the bot asks you to click the game. After painting starts, leave the mouse alone except to stop the run.
+   ```text
+   pip install pillow pyautogui
+   ```
 
-## Files
+5. Wait until the text stops scrolling. The last lines include `Successfully installed`.
+6. Leave this window open. You will start the bot from it later.
+
+If the window says `pip` is not recognized, Python was not visible to that window yet. Close it and repeat from step 2.
+
+Keep this window in front until the bot asks you to click the game. After painting starts, leave the mouse alone except to stop the run.
+
+### Files
 
 Pictures live in the `images` folder. The color list stays in the project folder.
 
@@ -54,17 +115,17 @@ Pictures live in the `images` folder. The color list stays in the project folder
 | `images/palette_preview.png` | A check image from a color scan, with a magenta dot on each swatch. |
 | `palette_colors.csv` | The 250 picker colors, saved so later runs skip the scan. |
 
-## Before you start
+### Before you start
 
 1. Open Primoria and go to the drawing canvas.
-2. Set the game window to **1920×1080** or **2560×1440**. Use the same size you will type at the first prompt. The window should be its normal full size, not a shrunk or scaled window, so the hex table matches the size the bot expects.
+2. Set the game window to **1920×1080** or **2560×1440**. Use the same size you will type at the screen-size prompt. The window should be its normal full size, not a shrunk or scaled window, so the hex table matches the size the bot expects.
 3. Set the **canvas height scale to 110%**. At that scale the squares are equal in width and height. If they are not, the bot walks off the row and skips lines.
 4. Put the picture you want in the `images` folder and name it `drawing.png`. Make that file square first. The bot keeps the picture's shape, centers it on the grid, and leaves the extra rows or columns empty.
 5. Leave the hex color table open on the drawing screen. Automatic mode has to see it and click it.
 
    <img src="images/example-base.png" alt="Primoria drawing screen with the hex color table open and the canvas height scale at 110%" width="700" height="400">
 
-## Run
+### Run
 
 Open a terminal in this folder and start the bot:
 
@@ -74,11 +135,22 @@ python draw-bot.py
 
 You can also run `python -m drawbot`. Both do the same thing.
 
-The console tags each line: **Step**, **Ask**, **Wait**, **Ok**, **Draw**, **Hint**, **Warning**, or **Problem**. Type answers after the `>` prompt. Press Enter to accept the usual choice when the prompt says you can.
+The console tags each line: **Step**, **Ask**, **Wait**, **Ok**, **Draw**, **Hint**, **WARNING**, or **Problem**. In Vietnamese those tags are **Bước**, **Hỏi**, **Chờ**, **Xong**, **Vẽ**, **Gợi ý**, **CẢNH BÁO**, and **Lỗi**. A warning line is printed in capitals. Type answers after the `>` prompt. Press Enter to accept the usual choice when the prompt says you can.
 
-The prompts come in this order.
+The prompts come in this order. The examples below are the English wording. Vietnamese uses the same steps and the same numbers.
 
-### 1. Screen size
+#### 1. Language
+
+```text
+1. English (usual)
+2. Tiếng Việt
+```
+
+This question is shown in both languages. Press Enter for English. Type `2` for Vietnamese.
+
+Every line after this is in the language you picked. You can still answer with Enter, `1`, `2`, and `N`. In Vietnamese, `thu cong` means the same as `manual`.
+
+#### 2. Screen size
 
 ```text
 1. 1920 by 1080 (usual)
@@ -89,7 +161,7 @@ Press Enter for 1920×1080, type `2` for 2560×1440, or type the size (`1920x108
 
 This is the game window, not the monitor. The bot uses it to size the photo of the hex table and to decide how far to drag that list.
 
-### 2. Canvas size
+#### 3. Canvas size
 
 ```text
 1. 16 by 16
@@ -102,7 +174,7 @@ Press Enter for 32×32, type `1`–`4`, or type `16`, `32`, `64`, or `128`.
 
 This is the Primoria grid you will paint on. A larger grid takes longer, because every painted square is its own click.
 
-### 3. Picker colors
+#### 4. Picker colors
 
 The bot loads `palette_colors.csv` when that file is already here. A normal file has **250 colors**. It then skips the on-screen scan and says how many colors it loaded.
 
@@ -136,7 +208,7 @@ The CSV is ordered from the **top of the picker to the bottom**. Each game row h
 
 If the saved colors are wrong, delete `palette_colors.csv` and run the bot again. The next run will scan the table and write a new file. Do not edit the order of the rows. Automatic scrolling depends on that top-to-bottom order.
 
-### 4. The picture
+#### 5. The picture
 
 The bot then prepares `images/drawing.png` and writes `images/preview.png`. You do not get a separate pause for this. The next prompt waits while you look at the preview.
 
@@ -152,7 +224,7 @@ What the preparation does:
 
 The console then reports how many colors and how many squares this run will click. Colors are painted **largest group first**.
 
-### 5. Mark the canvas
+#### 6. Mark the canvas
 
 The bot needs the center of two squares so it can measure the step between them.
 
@@ -170,7 +242,7 @@ It prints the step, for example how many screen pixels each square is across and
 
 Aim for the center of each square, not the corner of the canvas and not the line between squares. Those two points are the first and last cells of the grid you chose (16, 32, 64, or 128).
 
-### 6. Automatic or manual color selection
+#### 7. Automatic or manual color selection
 
 ```text
 1. Automatic. The program clicks each color for you.
@@ -183,13 +255,13 @@ Press Enter for automatic. Type `2` for manual.
 
 **Manual.** The bot will not touch the hex table. For each color it stops, shows the color, and waits for you.
 
-### 7. Start painting
+#### 8. Start painting
 
 Click the game canvas so Primoria is the window in front, then press Enter in the terminal.
 
 Stay out of the way after that. The bot moves the mouse for the rest of the run.
 
-## How painting works
+### How painting works
 
 Colors are painted largest group first. For each color the console prints the hex code in that color, then how many squares use it.
 
@@ -214,17 +286,17 @@ For each color:
 
 When every group is done, the console says **Painting finished.**
 
-## Stop a run
+### Stop a run
 
 Move the mouse to the **top-left corner of the screen**. That trips PyAutoGUI’s fail-safe and aborts the clicks. You can also close the terminal.
 
 If you stop in the middle, the squares already clicked stay painted. Start a new run only on a clear canvas, or you will paint over what is already there.
 
-## If something looks wrong
+### If something looks wrong
 
 **The colors in the game do not match the preview.** Delete `palette_colors.csv` and run again so the bot scans the hex table. Check `images/palette_preview.png` before you accept the new colors.
 
-**The scan says it needs more colors, or the photo is black.** The game window must be the size you chose at the first prompt, and it must be in front. Hover the outer top-left corner of the hex table, just outside the first color, not the middle of a swatch. Leave the mouse still during the countdown.
+**The scan says it needs more colors, or the photo is black.** The game window must be the size you chose for the screen, and it must be in front. Hover the outer top-left corner of the hex table, just outside the first color, not the middle of a swatch. Leave the mouse still during the countdown.
 
 **The list does not scroll.** Click the color table once so the game is in front, then run that step again. The bot drags with the left button. Do not scroll the list with the wheel while it is working. The wheel zooms the picture.
 
@@ -236,7 +308,7 @@ If you stop in the middle, the squares already clicked stay painted. Start a new
 
 **You want to paint a different picture.** Replace `images/drawing.png`, run the bot again, and check `images/preview.png` before you let it click.
 
-## Timing
+### Timing
 
 These pauses are built in:
 
@@ -249,14 +321,15 @@ These pauses are built in:
 
 A 128×128 canvas with many colors takes a long time. Count the squares printed after the preview if you want an idea of the length of the run.
 
-## How the code is arranged
+### How the code is arranged
 
-`drawbot/cli.py` is the run order: screen, canvas, colors, picture, corners, then paint.
+`drawbot/cli.py` is the run order: language, screen, canvas, colors, picture, corners, then paint.
 
 | Module | Role |
 | --- | --- |
 | `draw-bot.py` | Starts the program. Screen scaling is set before any mouse library loads. |
 | `drawbot/cli.py` | Asks the questions and calls the other steps in order. |
+| `drawbot/i18n.py` | English and Vietnamese text, and the language chosen at the start. |
 | `drawbot/image_prep.py` | Crops the picture, removes outside white, resizes it onto the grid, maps colors, and writes `images/preview.png`. |
 | `drawbot/palette.py` | Loads or scans the picker, drags the hex list, and finds the swatch to click. |
 | `drawbot/swatches.py` | Finds the hexes in a screenshot of the picker. |
@@ -264,3 +337,336 @@ A 128×128 canvas with many colors takes a long time. Count the squares printed 
 | `drawbot/config.py` | Screen sizes, canvas sizes, file names, and timing. |
 | `drawbot/console.py` | Colored Step, Ask, Wait, and other tags. |
 | `drawbot/platform.py` | Mouse position, grid step, and the top-left abort. |
+
+## Tiếng Việt
+
+<a id="tieng-viet"></a>
+
+Pixel Draw Bot là công cụ tự động vẽ ảnh `images/drawing.png` lên khung vẽ trong Primoria. Bot lần lượt tô từng ô trên lưới bằng các màu có sẵn trong bảng màu lục giác của game.
+
+Trước tiên, bạn cần tải dự án về máy theo một trong hai cách ở mục [Lấy mã nguồn](#lay-ma-nguon). Sau đó, chạy lệnh sau trong thư mục dự án:
+
+```text
+python draw-bot.py
+```
+
+Cửa sổ game nên có độ phân giải **1920×1080** hoặc **2560×1440**. Chỉnh tỷ lệ chiều cao khung vẽ lên **110%** để mỗi ô trên lưới là một hình vuông. Độ phân giải màn hình máy tính không nhất thiết phải trùng với độ phân giải cửa sổ game.
+
+### Lấy mã nguồn
+
+<a id="lay-ma-nguon"></a>
+
+Bạn có thể tải dự án dưới dạng tệp ZIP từ GitHub hoặc dùng Git để sao chép mã nguồn về máy. Cả hai cách đều cho ra cùng một bộ tệp. Sau khi tải xong, hãy mở cửa sổ dòng lệnh (terminal) tại thư mục dự án để thực hiện các bước tiếp theo.
+
+#### Tải tệp ZIP (Dành cho người chưa quen dùng dòng lệnh)
+
+1. Truy cập trang dự án: [https://github.com/shiro102/pixel-draw-bot-primoria](https://github.com/shiro102/pixel-draw-bot-primoria).
+2. Nhấn nút **Code** màu xanh lá.
+3. Chọn **Download ZIP**.
+4. Tìm tệp `pixel-draw-bot-primoria-main.zip` trong thư mục Downloads (Tải xuống).
+5. Trong File Explorer, nhấp chuột phải vào tệp ZIP, chọn **Extract All…** (Giải nén tất cả…), sau đó nhấn **Extract** (Giải nén).
+6. Mở thư mục `pixel-draw-bot-primoria-main` vừa được giải nén. Đây chính là thư mục dự án. Hãy mở terminal tại thư mục này để tiếp tục các bước bên dưới.
+
+#### Dùng Git (Dành cho người đã quen dùng dòng lệnh)
+
+Git là công cụ giúp bạn sao chép mã nguồn từ GitHub về máy. Bạn chỉ cần cài đặt Git một lần, sau đó dùng lệnh `git clone` để tải dự án.
+
+1. Truy cập [https://git-scm.com/download/win](https://git-scm.com/download/win).
+2. Bộ cài Git cho Windows sẽ tự động được tải xuống. Bạn cũng có thể nhấn vào liên kết tải xuống trên trang nếu cần.
+3. Mở tệp vừa tải về. Tên tệp bắt đầu bằng `Git-` và có đuôi `.exe`.
+4. Nhấn **Next** (Tiếp theo) qua các bước cài đặt. Khi đến mục **Adjusting your PATH environment**, giữ nguyên tùy chọn mặc định **Git from the command line and also from 3rd-party software** để có thể sử dụng lệnh `git` trong terminal.
+5. Nhấn **Install** (Cài đặt), sau đó nhấn **Finish** (Hoàn tất).
+6. Đóng các terminal đang mở rồi mở lại một terminal mới để cập nhật môi trường sau khi cài Git.
+7. Kiểm tra xem Git đã được cài đặt thành công chưa:
+
+   ```text
+   git --version
+   ```
+
+   Nếu thành công, terminal sẽ hiển thị phiên bản Git, chẳng hạn `git version 2.47.1`.
+
+8. Di chuyển đến thư mục mà bạn muốn lưu dự án, sau đó chạy hai lệnh sau:
+
+   ```text
+   git clone https://github.com/shiro102/pixel-draw-bot-primoria.git
+   cd pixel-draw-bot-primoria
+   ```
+
+Lệnh `cd` giúp bạn chuyển vào thư mục dự án. Hãy tiếp tục thực hiện các bước cài đặt và chạy bot ngay tại thư mục này.
+
+### Yêu cầu trước khi sử dụng
+
+- Máy tính chạy Windows.
+- Python 3, cài đặt từ Microsoft Store theo hướng dẫn bên dưới.
+- Hai thư viện Pillow và PyAutoGUI, có thể cài đặt bằng một lệnh duy nhất.
+- Game Primoria đã mở ở giao diện vẽ và đang hiển thị bảng màu lục giác.
+- Ảnh cần vẽ được lưu tại `images/drawing.png`. Bạn phải giữ nguyên tên tệp này.
+
+#### Cài đặt Python từ Microsoft Store
+
+1. Mở **Microsoft Store**.
+2. Tìm **Python 3.13**. Nếu không tìm thấy, hãy tìm **Python 3.12**.
+3. Chọn ứng dụng do **Python Software Foundation** phát hành.
+4. Nhấn **Get** (Tải) hoặc **Install** (Cài đặt) và chờ quá trình cài đặt hoàn tất.
+5. Đóng các terminal đang mở rồi mở một terminal mới. Những terminal mở trước khi cài đặt sẽ chưa nhận diện được Python vừa cài từ Microsoft Store.
+6. Kiểm tra xem Python đã được cài đặt thành công chưa:
+
+   ```text
+   python --version
+   ```
+
+   Nếu thành công, terminal sẽ hiển thị phiên bản Python, chẳng hạn `Python 3.13.x`.
+
+#### Cài đặt hai thư viện cần thiết
+
+Pillow và PyAutoGUI là hai thư viện mà bot cần để hoạt động. Bạn chỉ cần cài đặt chúng một lần theo các bước sau:
+
+1. Mở thư mục dự án trong File Explorer. Bạn sẽ thấy tệp `draw-bot.py` trong thư mục này.
+2. Nhấn vào thanh địa chỉ ở phía trên cửa sổ, nơi hiển thị đường dẫn đến thư mục hiện tại.
+3. Gõ `powershell` rồi nhấn Enter. Một cửa sổ PowerShell sẽ mở ra ngay tại thư mục dự án.
+4. Sao chép lệnh bên dưới, dán vào cửa sổ PowerShell rồi nhấn Enter:
+
+   ```text
+   pip install pillow pyautogui
+   ```
+
+5. Chờ quá trình cài đặt hoàn tất. Khi thành công, bạn sẽ thấy dòng thông báo `Successfully installed` ở cuối.
+6. Giữ cửa sổ này mở để chạy bot ở các bước tiếp theo.
+
+Nếu xuất hiện lỗi `pip is not recognized`, terminal hiện tại có thể chưa nhận diện được Python. Hãy đóng cửa sổ và thực hiện lại từ bước 2.
+
+Khi chạy bot, hãy giữ cửa sổ terminal ở phía trước cho đến khi bot yêu cầu bạn nhấp vào game. Sau khi bot bắt đầu vẽ, không sử dụng chuột, trừ khi bạn muốn dừng quá trình vẽ.
+
+### Các tệp trong dự án
+
+Các tệp ảnh được lưu trong thư mục `images`, còn danh sách màu được lưu ngay tại thư mục gốc của dự án.
+
+| Tệp | Mô tả |
+| --- | --- |
+| `images/drawing.png` | Ảnh gốc cần vẽ. Thay tệp này bằng ảnh của bạn. |
+| `images/preview.png` | Ảnh xem trước được phóng to để bạn kiểm tra hình mà bot sẽ vẽ. Tệp được tạo lại mỗi lần chạy. |
+| `images/palette_preview.png` | Ảnh dùng để kiểm tra kết quả quét bảng màu. Mỗi ô màu được đánh dấu bằng một chấm hồng tím (magenta). |
+| `palette_colors.csv` | Danh sách 250 màu trong game, được lưu lại để bot không phải quét bảng màu ở những lần chạy sau. |
+
+### Trước khi bắt đầu
+
+1. Mở Primoria và vào giao diện vẽ.
+2. Đặt độ phân giải cửa sổ game thành **1920×1080** hoặc **2560×1440**, trùng với độ phân giải bạn sẽ chọn khi chạy bot. Giữ cửa sổ game ở đúng kích thước này, không thu nhỏ hoặc thay đổi tỷ lệ hiển thị, để bảng màu có kích thước đúng như bot dự kiến.
+3. Chỉnh **tỷ lệ chiều cao khung vẽ lên 110%** để chiều rộng và chiều cao của mỗi ô trên lưới bằng nhau. Nếu các ô không vuông, bot có thể vẽ lệch hàng hoặc bỏ sót một số hàng.
+4. Chuẩn bị ảnh có tỷ lệ 1:1 (ảnh vuông), đặt vào thư mục `images` và đổi tên thành `drawing.png`. Bot sẽ giữ nguyên tỷ lệ ảnh, căn giữa trên lưới và không tô các hàng hoặc cột còn trống.
+5. Giữ bảng màu lục giác mở trên giao diện vẽ để bot có thể nhận diện và chọn màu trong chế độ tự động.
+
+   <img src="images/example-base.png" alt="Giao diện vẽ trong Primoria với bảng màu lục giác đang mở và tỷ lệ chiều cao khung vẽ được đặt ở mức 110%" width="700" height="400">
+
+### Cách chạy bot
+
+Mở terminal tại thư mục dự án và chạy lệnh:
+
+```text
+python draw-bot.py
+```
+
+Bạn cũng có thể dùng lệnh `python -m drawbot`. Hai lệnh này có chức năng như nhau.
+
+Mỗi dòng thông báo trong terminal đều có nhãn tương ứng: **Bước**, **Hỏi**, **Chờ**, **Xong**, **Vẽ**, **Gợi ý**, **CẢNH BÁO** hoặc **Lỗi**. Nếu chọn tiếng Anh, các nhãn này lần lượt là **Step**, **Ask**, **Wait**, **Ok**, **Draw**, **Hint**, **WARNING** và **Problem**. Các dòng cảnh báo được hiển thị bằng chữ in hoa. Nhập câu trả lời sau dấu `>`, hoặc nhấn Enter để dùng lựa chọn mặc định nếu bot cho phép.
+
+Bot sẽ lần lượt yêu cầu bạn thiết lập các thông tin dưới đây. Dù chọn tiếng Anh hay tiếng Việt, thứ tự các bước và số thứ tự của các lựa chọn đều giống nhau.
+
+#### 1. Chọn ngôn ngữ
+
+```text
+1. English (usual)
+2. Tiếng Việt
+```
+
+Câu hỏi đầu tiên được hiển thị bằng cả hai ngôn ngữ. Nhấn Enter để dùng tiếng Anh hoặc nhập `2` để chuyển sang tiếng Việt.
+
+Tất cả thông báo sau đó sẽ được hiển thị bằng ngôn ngữ bạn đã chọn. Bạn vẫn có thể dùng Enter, `1`, `2` và `N` để trả lời. Khi sử dụng tiếng Việt, bạn có thể nhập `thu cong` thay cho `manual` để chọn chế độ thủ công.
+
+#### 2. Chọn độ phân giải cửa sổ game
+
+```text
+1. 1920 x 1080 (hay dùng)
+2. 2560 x 1440
+```
+
+Nhấn Enter để chọn 1920×1080, nhập `2` để chọn 2560×1440, hoặc nhập trực tiếp độ phân giải (`1920x1080`, `2560x1440`).
+
+Lưu ý: đây là độ phân giải của cửa sổ game, không phải độ phân giải màn hình máy tính. Bot sử dụng thông tin này để xác định kích thước vùng chụp bảng màu và khoảng cách cần kéo để cuộn danh sách màu.
+
+#### 3. Chọn kích thước khung vẽ
+
+```text
+1. 16 x 16
+2. 32 x 32 (hay dùng)
+3. 64 x 64
+4. 128 x 128
+```
+
+Nhấn Enter để chọn 32×32, nhập số thứ tự từ `1` đến `4`, hoặc nhập trực tiếp `16`, `32`, `64` hay `128`.
+
+Đây là kích thước lưới mà bot sẽ vẽ trong Primoria. Khung vẽ càng lớn thì thời gian vẽ càng lâu, vì bot phải nhấp chuột riêng cho từng ô cần tô.
+
+#### 4. Thiết lập bảng màu
+
+Nếu đã có tệp `palette_colors.csv`, bot sẽ tải danh sách màu từ tệp này. Một bảng màu đầy đủ thường có **250 màu**. Bot sẽ bỏ qua bước quét trực tiếp trong game và thông báo số lượng màu đã tải được.
+
+Nếu chưa có tệp này, bot sẽ hỏi bạn có muốn quét bảng màu trong game hay không.
+
+- Nhấn Enter để bắt đầu quét bảng màu.
+- Nhập `N` để bỏ qua. Khi vẽ, bạn sẽ phải tự chọn từng màu trong game.
+
+Quá trình quét bảng màu diễn ra như sau:
+
+1. Giữ giao diện vẽ mở và đảm bảo bảng màu đang hiển thị trên màn hình.
+2. Đưa con trỏ chuột đến **góc trên bên trái của bảng màu lục giác**, ngay sát mép ngoài của ô màu đầu tiên.
+
+   <img src="images/example-hex-corner.png" alt="Vị trí đặt con trỏ chuột ở góc trên bên trái của bảng màu lục giác, ngay sát mép ngoài của ô màu đầu tiên" width="700" height="400">
+
+3. Nhấn Enter. Bạn có **5 giây** để đặt con trỏ vào đúng vị trí và giữ nguyên. Sau khi đếm ngược, bot sẽ chụp ảnh vùng bảng màu.
+4. Phải có ít nhất 20 ô màu lục giác hiển thị trong vùng chụp. Nếu ảnh chụp bị đen, vùng chụp quá nhỏ hoặc không có đủ ô màu, bot sẽ yêu cầu thử lại. Nhấn Enter để thử lại, nhập `N` để dừng hoặc nhập `thu cong` để tự chọn màu khi vẽ.
+5. Bot nhấp vào bảng màu để đưa cửa sổ game lên phía trước, sau đó **giữ nút chuột trái và kéo danh sách xuống**. Bot không dùng con lăn chuột vì thao tác này sẽ làm phóng to hoặc thu nhỏ hình vẽ.
+6. Bot tiếp tục kéo cho đến khi danh sách không còn di chuyển được nữa, sau đó kéo trở lại đầu danh sách.
+7. Bot lưu kết quả vào hai tệp `palette_colors.csv` và `images/palette_preview.png`.
+
+Bạn có thể mở `images/palette_preview.png` để kiểm tra kết quả quét. Các chấm hồng tím phải nằm trên các ô màu lục giác, không nằm trên nút bấm hay vùng trống của bảng màu.
+
+Sau đó, bot sẽ hỏi **Dùng các màu này?**
+
+- Nhấn Enter để xác nhận sử dụng bảng màu vừa quét.
+- Nhập `N` để xác định lại vị trí bảng màu và quét lại.
+- Nhập `thu cong` để tự chọn từng màu khi vẽ.
+
+Các màu trong tệp CSV được sắp xếp theo thứ tự **từ trên xuống dưới của bảng màu**. Mỗi hàng trong game có năm màu. Cột `line` biểu thị hàng chứa màu, còn `index` là số thứ tự của màu trong danh sách (bắt đầu từ `0`). Các cột `hex`, `r`, `g` và `b` chứa thông tin mã màu HEX và các thành phần RGB tương ứng.
+
+Nếu bảng màu đã lưu không chính xác, hãy xóa `palette_colors.csv` rồi chạy lại bot. Bot sẽ quét lại bảng màu và tạo tệp mới. Không thay đổi thứ tự các dòng trong tệp CSV, vì cơ chế cuộn tự động dựa vào thứ tự màu từ trên xuống dưới.
+
+#### 5. Xử lý ảnh và kiểm tra ảnh xem trước
+
+Bot sẽ tự động xử lý ảnh `images/drawing.png` và tạo tệp `images/preview.png`. Bot không dừng riêng ở bước này, nhưng bạn có thể kiểm tra ảnh xem trước trong lúc bot chờ bạn trả lời câu hỏi tiếp theo.
+
+Trong quá trình xử lý, bot sẽ:
+
+- Loại bỏ các vùng màu gần trắng nối liền với mép ngoài của ảnh. Những vùng màu trắng nằm bên trong đường viền kín, chẳng hạn như khuôn mặt của nhân vật, vẫn được giữ lại và tô màu.
+- Cắt bỏ phần lề trống xung quanh ảnh.
+- Tăng nhẹ độ tương phản, màu sắc và độ sắc nét để các chi tiết vẫn rõ ràng sau khi thu nhỏ ảnh.
+- Điều chỉnh kích thước ảnh cho vừa với lưới, giữ nguyên tỷ lệ và căn giữa để ảnh không bị biến dạng. Nên chuẩn bị `images/drawing.png` dưới dạng ảnh vuông để tận dụng tối đa diện tích khung vẽ.
+- Chuyển từng điểm ảnh sang màu gần giống nhất trong `palette_colors.csv`.
+
+Tệp `images/preview.png` là ảnh xem trước của lưới được phóng to gấp 20 lần trên nền xám nhạt, giúp bạn dễ dàng phân biệt những ô được tô màu trắng với phần để trống. Bot sẽ không tô các vùng trống xung quanh hình. Hãy kiểm tra ảnh xem trước trước khi xác định vị trí khung vẽ. Nếu kết quả chưa đúng như mong muốn, hãy dừng bot, chỉnh lại `images/drawing.png` hoặc tệp CSV rồi chạy lại.
+
+Tiếp đó, terminal sẽ thông báo tổng số màu và số ô cần tô trong lần vẽ này. Bot sẽ **ưu tiên vẽ màu có nhiều ô nhất trước**.
+
+#### 6. Xác định vị trí khung vẽ
+
+Bot cần xác định tọa độ tâm của hai ô ở hai góc đối diện để tính khoảng cách giữa các ô trên lưới.
+
+1. Chỉnh tỷ lệ chiều cao khung vẽ lên **110%** nếu bạn chưa thiết lập ở bước trước.
+2. Đưa con trỏ chuột vào **chính giữa ô ở góc trên bên trái** của lưới.
+3. Nhấn Enter rồi giữ con trỏ ở đúng vị trí đó. Bot sẽ đếm ngược 5 giây trước khi ghi nhận tọa độ chuột.
+4. Thực hiện tương tự với **ô ở góc dưới bên phải** của lưới.
+
+   <img src="images/example-canvas-corner-selected.png" alt="Tỷ lệ chiều cao khung vẽ được đặt ở mức 110%, với các mũi tên chỉ vị trí điều chỉnh và ô ở góc dưới bên phải của lưới" width="700" height="400">
+
+Bot sẽ hiển thị khoảng cách giữa các ô theo chiều ngang và chiều dọc, tính bằng pixel trên màn hình. Hai chiều phải bằng nhau trong giới hạn sai số cho phép khoảng nửa ô. Nếu không đạt yêu cầu:
+
+- Bot sẽ hiển thị cảnh báo và yêu cầu bạn xác định lại vị trí của cả hai ô.
+- Điều chỉnh tỷ lệ chiều cao khung vẽ cho đến khi các ô trở thành hình vuông, sau đó xác định lại hai vị trí.
+
+Hãy đặt con trỏ đúng vào tâm ô, không đặt ở góc ngoài của khung vẽ hoặc trên đường kẻ phân cách các ô. Hai ô cần chọn chính là ô đầu tiên và ô cuối cùng của lưới có kích thước bạn đã chọn (16, 32, 64 hoặc 128).
+
+#### 7. Chọn chế độ chọn màu tự động hoặc thủ công
+
+```text
+1. Tự động. Chương trình sẽ bấm từng màu cho bạn.
+2. Thủ công. Bạn tự bấm từng màu.
+```
+
+Nhấn Enter để chọn chế độ tự động hoặc nhập `2` để chọn chế độ thủ công.
+
+**Tự động:** Nếu danh sách màu được tải từ tệp CSV, bot vẫn cần xác định vị trí bảng màu lục giác trên màn hình. Đưa con trỏ đến **góc trên bên trái của bảng màu**, ngay sát mép ngoài của ô màu đầu tiên, rồi nhấn Enter và giữ nguyên vị trí trong 5 giây đếm ngược. Các điều kiện kiểm tra giống như khi quét bảng màu: độ phân giải cửa sổ game phải khớp và phải hiển thị đủ số ô màu cần thiết. Nếu bot không xác định được bảng màu và bạn chọn không thử lại, bot sẽ tự chuyển sang chế độ chọn màu thủ công.
+
+**Thủ công:** Bot sẽ không thao tác trên bảng màu. Trước khi vẽ mỗi màu, bot sẽ dừng lại, hiển thị màu cần chọn và chờ bạn xác nhận.
+
+#### 8. Bắt đầu vẽ
+
+Nhấp vào khung vẽ trong game để đưa cửa sổ Primoria lên phía trước, sau đó nhấn Enter trong terminal để bắt đầu.
+
+Từ thời điểm này, hãy để bot tự điều khiển chuột cho đến khi hoàn tất quá trình vẽ.
+
+### Bot hoạt động như thế nào?
+
+Bot vẽ lần lượt theo từng nhóm màu, ưu tiên màu có nhiều ô cần tô nhất. Với mỗi màu, terminal sẽ hiển thị mã HEX bằng chính màu tương ứng, kèm theo số lượng ô cần tô.
+
+**Chế độ tự động**
+
+1. Bot nhấp vào bảng màu một lần để đảm bảo thao tác kéo tiếp theo được thực hiện trong game thay vì trong terminal.
+2. Bot nhận diện các ô màu lục giác đang hiển thị và đối chiếu với vị trí của màu tiếp theo trong `palette_colors.csv`.
+3. Bot giữ nút chuột trái và **chỉ kéo danh sách lên hoặc xuống theo hướng có màu cần tìm**. Giá trị `index` càng nhỏ thì màu càng nằm gần đầu danh sách.
+4. Bot ngừng kéo theo hướng đó khi danh sách không còn di chuyển.
+5. Nếu màu cần tìm nằm ở hướng còn lại, bot sẽ kéo ngược lại.
+6. Bot nhấp vào ô màu cần chọn. Ô màu đầu tiên được nhấp hai lần vì lần nhấp đầu tiên có thể chỉ có tác dụng đưa cửa sổ game lên phía trước.
+7. Dựa vào tọa độ của ô trên cùng bên trái mà bạn đã xác định và khoảng cách giữa các ô đã đo được, bot lần lượt tô tất cả các ô cần dùng màu đó.
+
+**Chế độ thủ công**
+
+Với mỗi màu, bạn thực hiện như sau:
+
+1. Xem mã HEX và số lượng ô cần tô được hiển thị trong terminal.
+2. Tự chọn màu tương ứng trong game.
+3. Nhấn Enter. Bot sẽ bắt đầu tô màu sau **3 giây**.
+4. Bot tô tất cả các ô cần dùng màu đó, sau đó dừng lại để chờ bạn chọn màu tiếp theo.
+
+Khi hoàn tất tất cả các nhóm màu, terminal sẽ hiển thị thông báo **Đã vẽ xong.**
+
+### Cách dừng bot
+
+Đưa con trỏ chuột vào **góc trên bên trái của màn hình** để kích hoạt cơ chế dừng khẩn cấp (fail-safe) của PyAutoGUI và ngắt quá trình vẽ. Bạn cũng có thể đóng cửa sổ terminal để dừng bot.
+
+Nếu dừng giữa chừng, những ô đã tô vẫn được giữ nguyên trong game. Khi muốn chạy lại, hãy sử dụng khung vẽ trống để tránh vẽ đè lên hình hiện có.
+
+### Khắc phục sự cố
+
+**Màu trong game không giống với ảnh xem trước.** Xóa `palette_colors.csv` rồi chạy lại bot để quét lại bảng màu. Kiểm tra `images/palette_preview.png` trước khi xác nhận sử dụng bảng màu mới.
+
+**Bot báo không đủ số ô màu hoặc ảnh chụp bảng màu bị đen.** Đảm bảo cửa sổ game có đúng độ phân giải đã chọn khi chạy bot và không bị cửa sổ khác che khuất. Đặt con trỏ ở góc trên bên trái, sát mép ngoài của ô màu đầu tiên, không đặt giữa ô màu. Giữ nguyên vị trí chuột trong thời gian đếm ngược.
+
+**Danh sách màu không cuộn được.** Nhấp vào bảng màu một lần để đưa cửa sổ game lên phía trước, sau đó thử lại bước đó. Bot cuộn danh sách bằng cách giữ và kéo chuột trái. Không sử dụng con lăn chuột khi bot đang hoạt động, vì thao tác này sẽ phóng to hoặc thu nhỏ hình vẽ.
+
+**Chiều rộng và chiều cao của ô không bằng nhau.** Chỉnh tỷ lệ chiều cao khung vẽ lên 110%, sau đó xác định lại tâm của ô ở góc trên bên trái và ô ở góc dưới bên phải.
+
+**Bot vẽ bỏ sót hàng hoặc hình bị lệch sang một bên.** Có thể bạn đã chọn sai vị trí của ô đầu tiên và ô cuối cùng, hoặc kích thước lưới đã chọn trong bot không trùng với khung vẽ trong game. Hãy chạy lại bot và chọn đúng kích thước khung vẽ đang sử dụng.
+
+**Vùng màu trắng không hiển thị như mong muốn.** Các vùng màu trắng nằm ngoài hình vẽ sẽ được loại bỏ, còn các vùng màu trắng nằm trong đường viền kín sẽ được giữ lại. Nếu một vùng trắng nối liền với mép ngoài của ảnh, bot sẽ xem đó là phần nền và không tô màu.
+
+**Bạn muốn vẽ một ảnh khác.** Thay tệp `images/drawing.png` bằng ảnh mới, chạy lại bot và kiểm tra `images/preview.png` trước khi bắt đầu vẽ.
+
+### Thời gian vẽ và các khoảng chờ
+
+Bot đã được thiết lập sẵn các khoảng chờ sau:
+
+| Thao tác | Thời gian chờ |
+| --- | --- |
+| Đếm ngược trước khi ghi nhận tọa độ chuột | 5 giây |
+| Chờ sau khi bạn chọn màu thủ công | 3 giây |
+| Khoảng cách thời gian giữa hai lần nhấp chuột trên khung vẽ | 0,03 giây |
+| Chờ sau khi nhấp vào một ô trong bảng màu | 0,2 giây |
+
+Khung vẽ 128×128 có nhiều màu sẽ mất khá nhiều thời gian để hoàn thành. Bạn có thể dựa vào tổng số ô cần tô mà bot hiển thị sau khi tạo ảnh xem trước để ước tính thời gian vẽ.
+
+### Cấu trúc mã nguồn
+
+Tệp `drawbot/cli.py` điều phối toàn bộ quy trình theo thứ tự: chọn ngôn ngữ, chọn độ phân giải, chọn kích thước khung vẽ, thiết lập bảng màu, xử lý ảnh, xác định vị trí khung vẽ và bắt đầu vẽ.
+
+| Mô-đun | Chức năng |
+| --- | --- |
+| `draw-bot.py` | Khởi động chương trình và thiết lập tỷ lệ hiển thị màn hình trước khi nạp các thư viện điều khiển chuột. |
+| `drawbot/cli.py` | Hiển thị các câu hỏi và điều phối từng bước theo đúng thứ tự. |
+| `drawbot/i18n.py` | Quản lý nội dung tiếng Anh, tiếng Việt và ngôn ngữ được chọn khi khởi động. |
+| `drawbot/image_prep.py` | Cắt ảnh, loại bỏ nền trắng bên ngoài, điều chỉnh kích thước ảnh cho vừa với lưới, ánh xạ màu và tạo `images/preview.png`. |
+| `drawbot/palette.py` | Tải hoặc quét bảng màu, cuộn danh sách và tìm ô màu cần chọn. |
+| `drawbot/swatches.py` | Nhận diện các ô màu lục giác trong ảnh chụp bảng màu. |
+| `drawbot/painter.py` | Chọn từng màu và điều khiển chuột để tô các ô tương ứng trên khung vẽ. |
+| `drawbot/config.py` | Lưu cấu hình độ phân giải, kích thước khung vẽ, tên tệp và các khoảng chờ. |
+| `drawbot/console.py` | Hiển thị các nhãn thông báo có màu như Bước, Hỏi, Chờ và các nhãn khác trong terminal. |
+| `drawbot/platform.py` | Xử lý tọa độ chuột, khoảng cách giữa các ô trên lưới và cơ chế dừng khẩn cấp ở góc trên bên trái màn hình. |

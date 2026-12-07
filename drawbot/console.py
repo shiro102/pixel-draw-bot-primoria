@@ -2,16 +2,7 @@
 import ctypes
 import sys
 
-_LABELS = {
-    "step": "Step",
-    "ask": "Ask",
-    "wait": "Wait",
-    "ok": "Ok",
-    "draw": "Draw",
-    "hint": "Hint",
-    "warn": "Warning",
-    "problem": "Problem",
-}
+from drawbot.i18n import label
 
 _COLORS = {
     "step": "36",
@@ -48,8 +39,7 @@ _enable_color()
 
 
 def _paint(kind, text, rgb=None):
-    label = _LABELS[kind]
-    tag = f"[ {label} ]"
+    tag = f"[ {label(kind)} ]"
     if not _ANSI:
         return f"{tag} {text}"
     painted_tag = f"\033[{_COLORS[kind]}m{tag}\033[0m"
@@ -62,6 +52,8 @@ def _paint(kind, text, rgb=None):
 
 def say(kind, text, *, gap=False, rgb=None):
     """Print text with a tag. A blank line comes before a new stage, a warning, or a problem."""
+    if kind == "warn":
+        text = str(text).upper()
     if gap or kind in ("warn", "problem"):
         print()
     for line in str(text).splitlines() or [""]:

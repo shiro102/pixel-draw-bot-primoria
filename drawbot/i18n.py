@@ -1,0 +1,301 @@
+"""English and Vietnamese text for one run. English is the usual choice."""
+
+_language = "en"
+
+_LABELS = {
+    "en": {
+        "step": "Step",
+        "ask": "Ask",
+        "wait": "Wait",
+        "ok": "Ok",
+        "draw": "Draw",
+        "hint": "Hint",
+        "warn": "WARNING",
+        "problem": "Problem",
+    },
+    "vi": {
+        "step": "Bước",
+        "ask": "Hỏi",
+        "wait": "Chờ",
+        "ok": "Xong",
+        "draw": "Vẽ",
+        "hint": "Gợi ý",
+        "warn": "CẢNH BÁO",
+        "problem": "Lỗi",
+    },
+}
+
+_TEXT = {
+    "en": {
+        "language_set": "Using English.",
+        "usual": " (usual)",
+        "size_pair": "{width} by {height}",
+        "choose_screen": "Choose your screen size.",
+        "screen_option": "{index}. {width} by {height}{marker}",
+        "ask_screen": "Type 1-{count}, or press Enter for {width} by {height}.",
+        "warn_screen": "Please type 1-{count}, or one of: {sizes}.",
+        "choose_canvas": "Choose the canvas size.",
+        "canvas_option": "{index}. {size} by {size}{marker}",
+        "ask_grid": "Type 1-{count} or a size, or press Enter for {default}.",
+        "warn_grid": "Please type 1-{count}, or one of: {sizes}.",
+        "choose_paint": "How should each color be chosen?",
+        "paint_auto": "1. Automatic. The program clicks each color for you.",
+        "paint_manual": "2. Manual. You click each color yourself.",
+        "ask_paint": "Press Enter for automatic, or type 2 for manual.",
+        "using_screen": "Using a {width} by {height} screen.",
+        "hint_scale": "Set the canvas height scale to 110% before you start.",
+        "hint_saved": "Saved colors are in {path}.",
+        "hint_saved_wrong": "If those colors look wrong, delete {path} and run this again.",
+        "using_canvas": "Using a {grid} by {grid} canvas.",
+        "loaded_colors": "Loaded {count} saved colors. Skipping the color scan.",
+        "preparing": "Preparing your picture...",
+        "colors_to_paint": "{count} colors to paint.",
+        "squares_to_click": "{count} squares to click.",
+        "mark_canvas": "Mark the canvas.",
+        "hint_scale_best": "Set the canvas height scale to 110% for the best result.",
+        "hover_top_left": "Hover the center of the top-left square.",
+        "hover_bottom_right": "Hover the center of the bottom-right square.",
+        "square_step": "Each square is about {step_x:.1f} across and {step_y:.1f} down.",
+        "squares_match": "Square width and height match.",
+        "squares_unequal": "The squares are not equal. Width and height must match, or some lines will be skipped.",
+        "hint_mark_again": "Set the canvas height scale so the grid is square, then mark the two corners again.",
+        "canvas_edge_missing": "The canvas edge was not visible. Hover the corner squares again.",
+        "canvas_grid_mismatch": "Those squares do not match a {grid} by {grid} canvas.",
+        "ask_corner_skip": "Press Enter to mark both corners again, or type skip to use the hovered points.",
+        "corners_adjusted": "Those squares were not the true corner cells. The pointer moved to the corrected corners.",
+        "hint_corners_adjusted": "Aim at the center of the first and last squares on the next try.",
+        "ask_corner_remark": "Press Enter to mark both corners again, or type skip to keep the corrected corners.",
+        "hint_table_unset": "The color table was not set, so you will click each color yourself.",
+        "hint_click_yourself": "You will click each color yourself.",
+        "ask_start": "Click the game canvas, then press Enter to start painting.",
+        "painting_finished": "Painting finished.",
+        "capture_ask": "{message} Press Enter, then move the mouse if you need to.",
+        "reading_spot": "Reading the spot in {i}...",
+        "got_it": "Got it.",
+        "square_count": "{count} squares",
+        "clicking_swatch": "Clicking that color in the palette.",
+        "cannot_choose": "The program cannot choose this color. Please choose it manually.",
+        "select_color": "Select this color in the game, then press Enter. Painting starts {seconds} seconds later.",
+        "painting_starts": "Painting starts in {i}...",
+        "finished_color": "Finished this color.",
+        "colors_on_screen": "{count} colors are already on screen.",
+        "drag_down_rest": "Dragging the color list down for the rest.",
+        "list_did_not_move": "The color list did not move. Click the color table once so the game is in front, then run this step again.",
+        "moved_colors": "Moved. {added} new colors, {count} in total.",
+        "drag_back_top": "Dragging the color list back to the top.",
+        "list_at_end": "The color list is at the {end}.",
+        "end_top": "top",
+        "end_bottom": "bottom",
+        "drag_up": "Dragging the color list up.",
+        "drag_way": "Dragging the color list {way}. This color is number {number} on the list.",
+        "drag_way_only": "Dragging the color list {way}.",
+        "way_up": "up",
+        "way_down": "down",
+        "saved_colors": "Saved {count} colors to {path}.",
+        "leave_screen": "Leave the drawing screen open, with the color list visible.",
+        "hover_table": "Hover the top-left corner of the color table, just outside the first color.",
+        "corner_off": "That corner is off the screen.",
+        "try_again": "Try again? Press Enter to try again, N for no, or type manual.",
+        "black_area": "That area came back black, so no colors could be read.",
+        "point_again": "Leave the game window in front and point at the color table again. Press Enter to try again, N for no, or type manual.",
+        "need_colors": "Need at least {count} colors in view.",
+        "point_corner": "Point at the outer top-left corner of the color table. The game window should be {width} by {height}. Press Enter to try again, N for no, or type manual.",
+        "automatic_mode": "Automatic mode.",
+        "automatic_warn": "You are in automatic mode. Choose where the color table is, so the program can click each color.",
+        "colors_saved_in": "Colors are already saved in {path}.",
+        "read_colors": "Read the colors from the game.",
+        "not_saved_yet": "They are not saved yet, so this run will read them once.",
+        "window_full": "The game window should be {width} by {height}, so the color table is full size.",
+        "monitor_different": "The monitor itself can be a different size.",
+        "skip_pick_by_hand": "If you skip this, you will pick each color by hand.",
+        "ask_read": "Read the colors from the game? Press Enter for yes, or N for no.",
+        "found_colors": "Found {count} colors.",
+        "ask_use": "Use these colors? Press Enter for yes, N to try again, or type manual.",
+        "saved_preview": "Saved a preview image: {path}",
+        "saved_check": "Saved a color-table check: {path}",
+    },
+    "vi": {
+        "language_set": "Dùng tiếng Việt.",
+        "usual": " (hay dùng)",
+        "size_pair": "{width} x {height}",
+        "choose_screen": "Chọn kích thước cửa sổ game.",
+        "screen_option": "{index}. {width} x {height}{marker}",
+        "ask_screen": "Gõ 1-{count}, hoặc nhấn Enter để dùng {width} x {height}.",
+        "warn_screen": "Hãy gõ 1-{count}, hoặc một trong các kích thước: {sizes}.",
+        "choose_canvas": "Chọn kích thước khung vẽ.",
+        "canvas_option": "{index}. {size} x {size}{marker}",
+        "ask_grid": "Gõ 1-{count} hoặc một kích thước, hoặc nhấn Enter để dùng {default}.",
+        "warn_grid": "Hãy gõ 1-{count}, hoặc một trong các số: {sizes}.",
+        "choose_paint": "Chọn màu bằng cách nào?",
+        "paint_auto": "1. Tự động. Chương trình sẽ bấm từng màu cho bạn.",
+        "paint_manual": "2. Thủ công. Bạn tự bấm từng màu.",
+        "ask_paint": "Nhấn Enter để chọn tự động, hoặc gõ 2 để chọn thủ công.",
+        "using_screen": "Dùng cửa sổ game {width} x {height}.",
+        "hint_scale": "Đặt tỷ lệ chiều cao khung vẽ thành 110% trước khi bắt đầu.",
+        "hint_saved": "Màu đã lưu nằm trong {path}.",
+        "hint_saved_wrong": "Nếu các màu đó bị sai, xóa {path} rồi chạy lại.",
+        "using_canvas": "Dùng khung vẽ {grid} x {grid}.",
+        "loaded_colors": "Đã tải {count} màu đã lưu. Bỏ qua bước quét màu.",
+        "preparing": "Đang chuẩn bị ảnh...",
+        "colors_to_paint": "{count} màu sẽ được vẽ.",
+        "squares_to_click": "{count} ô sẽ được bấm.",
+        "mark_canvas": "Đánh dấu khung vẽ.",
+        "hint_scale_best": "Đặt tỷ lệ chiều cao khung vẽ thành 110% để kết quả đúng nhất.",
+        "hover_top_left": "Đưa chuột vào giữa ô góc trên bên trái.",
+        "hover_bottom_right": "Đưa chuột vào giữa ô góc dưới bên phải.",
+        "square_step": "Mỗi ô rộng khoảng {step_x:.1f} và cao khoảng {step_y:.1f}.",
+        "squares_match": "Chiều rộng và chiều cao của ô khớp nhau.",
+        "squares_unequal": "Các ô không đều. Chiều rộng và chiều cao phải bằng nhau, nếu không một số dòng sẽ bị bỏ qua.",
+        "hint_mark_again": "Chỉnh tỷ lệ chiều cao khung vẽ cho đến khi các ô vuông, rồi đánh dấu lại hai góc.",
+        "canvas_edge_missing": "Không thấy mép khung vẽ. Hãy đưa chuột vào các ô góc lần nữa.",
+        "canvas_grid_mismatch": "Các ô đó không khớp khung vẽ {grid} x {grid}.",
+        "ask_corner_skip": "Nhấn Enter để đánh dấu lại hai góc, hoặc gõ bỏ qua để dùng các điểm vừa trỏ.",
+        "corners_adjusted": "Các ô đó không phải ô góc thật. Chuột đã được đưa tới ô góc đã chỉnh.",
+        "hint_corners_adjusted": "Lần sau hãy nhắm vào giữa ô đầu tiên và ô cuối cùng trên lưới.",
+        "ask_corner_remark": "Nhấn Enter để đánh dấu lại hai góc, hoặc gõ bỏ qua để giữ ô góc đã chỉnh.",
+        "hint_table_unset": "Chưa xác định được bảng màu, nên bạn sẽ tự bấm từng màu.",
+        "hint_click_yourself": "Bạn sẽ tự bấm từng màu.",
+        "ask_start": "Bấm vào khung vẽ trong game, rồi nhấn Enter để bắt đầu vẽ.",
+        "painting_finished": "Đã vẽ xong.",
+        "capture_ask": "{message} Nhấn Enter, rồi di chuyển chuột nếu cần.",
+        "reading_spot": "Đọc vị trí sau {i}...",
+        "got_it": "Đã lấy vị trí.",
+        "square_count": "{count} ô",
+        "clicking_swatch": "Đang bấm màu đó trên bảng màu.",
+        "cannot_choose": "Chương trình không chọn được màu này. Hãy chọn màu bằng tay.",
+        "select_color": "Chọn màu này trong game, rồi nhấn Enter. Việc vẽ bắt đầu sau {seconds} giây.",
+        "painting_starts": "Bắt đầu vẽ sau {i}...",
+        "finished_color": "Xong màu này.",
+        "colors_on_screen": "Đã có {count} màu trên màn hình.",
+        "drag_down_rest": "Đang kéo danh sách màu xuống để lấy phần còn lại.",
+        "list_did_not_move": "Danh sách màu không di chuyển. Bấm vào bảng màu một lần để game nằm phía trước, rồi làm lại bước này.",
+        "moved_colors": "Đã kéo. Thêm {added} màu mới, tổng cộng {count} màu.",
+        "drag_back_top": "Đang kéo danh sách màu về đầu.",
+        "list_at_end": "Danh sách màu đang ở {end}.",
+        "end_top": "đầu",
+        "end_bottom": "cuối",
+        "drag_up": "Đang kéo danh sách màu lên.",
+        "drag_way": "Đang kéo danh sách màu {way}. Màu này là màu số {number} trong danh sách.",
+        "drag_way_only": "Đang kéo danh sách màu {way}.",
+        "way_up": "lên",
+        "way_down": "xuống",
+        "saved_colors": "Đã lưu {count} màu vào {path}.",
+        "leave_screen": "Để màn hình vẽ mở, và để danh sách màu hiện trên màn hình.",
+        "hover_table": "Đưa chuột vào góc trên bên trái của bảng màu, ngay sát bên ngoài màu đầu tiên.",
+        "corner_off": "Góc đó nằm ngoài màn hình.",
+        "try_again": "Thử lại? Nhấn Enter để thử lại, gõ N để dừng, hoặc gõ thu cong để chọn màu bằng tay.",
+        "black_area": "Vùng đó trả về màu đen, nên không đọc được màu.",
+        "point_again": "Để cửa sổ game ở phía trước và chỉ lại bảng màu. Nhấn Enter để thử lại, gõ N để dừng, hoặc gõ thu cong để chọn màu bằng tay.",
+        "need_colors": "Cần thấy ít nhất {count} màu.",
+        "point_corner": "Chỉ vào góc trên bên trái phía ngoài của bảng màu. Cửa sổ game phải là {width} x {height}. Nhấn Enter để thử lại, gõ N để dừng, hoặc gõ thu cong để chọn màu bằng tay.",
+        "automatic_mode": "Chế độ tự động.",
+        "automatic_warn": "Bạn đang ở chế độ tự động. Hãy chỉ vị trí bảng màu để chương trình bấm từng màu.",
+        "colors_saved_in": "Màu đã được lưu trong {path}.",
+        "read_colors": "Đọc màu từ game.",
+        "not_saved_yet": "Màu chưa được lưu, nên lần chạy này sẽ đọc chúng một lần.",
+        "window_full": "Cửa sổ game phải là {width} x {height} thì bảng màu mới đủ kích thước.",
+        "monitor_different": "Màn hình máy tính có thể có kích thước khác.",
+        "skip_pick_by_hand": "Nếu bỏ qua bước này, bạn sẽ tự chọn từng màu.",
+        "ask_read": "Đọc màu từ game? Nhấn Enter nếu có, hoặc gõ N nếu không.",
+        "found_colors": "Tìm thấy {count} màu.",
+        "ask_use": "Dùng các màu này? Nhấn Enter nếu có, gõ N để thử lại, hoặc gõ thu cong để chọn màu bằng tay.",
+        "saved_preview": "Đã lưu ảnh xem trước: {path}",
+        "saved_check": "Đã lưu ảnh kiểm tra bảng màu: {path}",
+    },
+}
+
+_ACCENTS = str.maketrans(
+    "àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ",
+    "aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd",
+)
+
+_AUTO = {"", "1", "a", "auto", "automatic", "y", "yes", "co", "tu dong"}
+_MANUAL_PAINT = {"2", "m", "manual", "n", "no", "khong", "ko", "thu cong", "chon tay"}
+_NO = {"n", "no", "khong", "ko"}
+_MANUAL = {"m", "manual", "thu cong", "chon tay"}
+_SKIP = {"skip", "s", "bo qua"}
+
+
+def language():
+    """The language chosen for this run. `en` until the first prompt changes it."""
+    return _language
+
+
+def set_language(code):
+    """Remember `en` or `vi` for every later line."""
+    global _language
+    if code not in _TEXT:
+        raise ValueError(code)
+    _language = code
+
+
+def label(kind):
+    """Console tag for the current language."""
+    return _LABELS[_language][kind]
+
+
+def t(key, **kwargs):
+    """One line in the current language. A missing Vietnamese line falls back to English."""
+    template = _TEXT[_language].get(key) or _TEXT["en"][key]
+    return template.format(**kwargs)
+
+
+def fold(text):
+    """Lowercase an answer and drop Vietnamese accents, so `không` matches `khong`."""
+    return str(text).strip().lower().replace("×", "x").translate(_ACCENTS)
+
+
+def means_auto(choice):
+    """True when this answer asks the program to click each color."""
+    return fold(choice) in _AUTO
+
+
+def means_manual_paint(choice):
+    """True when this answer asks the person to click each color."""
+    return fold(choice) in _MANUAL_PAINT
+
+
+def means_no(choice):
+    """True for N, no, or không."""
+    return fold(choice) in _NO
+
+
+def means_manual(choice):
+    """True for manual or thủ công."""
+    return fold(choice) in _MANUAL
+
+
+def means_skip(choice):
+    """True when the hovered canvas points should be kept as they are."""
+    return fold(choice) in _SKIP
+
+
+def means_stop(choice):
+    """True when a retry should stop and colors will be picked by hand."""
+    return means_no(choice) or means_manual(choice)
+
+
+def choose_language():
+    """First prompt. Shown in both languages, because no language has been chosen yet."""
+    from drawbot.console import ask, say
+
+    say("step", "Choose a language. / Chọn ngôn ngữ.", gap=True)
+    say("hint", "1. English (usual)")
+    say("hint", "2. Tiếng Việt")
+    while True:
+        choice = fold(ask(
+            "Press Enter for English, or type 2 for Vietnamese. "
+            "/ Nhấn Enter để dùng tiếng Anh, hoặc gõ 2 để dùng tiếng Việt."
+        ))
+        if choice in ("", "1", "en", "english", "anh", "tieng anh"):
+            set_language("en")
+            break
+        if choice in ("2", "vi", "vn", "vietnamese", "viet", "tieng viet"):
+            set_language("vi")
+            break
+        say(
+            "warn",
+            "Press Enter for English, or type 2 for Vietnamese. "
+            "/ Nhấn Enter để dùng tiếng Anh, hoặc gõ 2 để dùng tiếng Việt.",
+        )
+    say("ok", t("language_set"))
