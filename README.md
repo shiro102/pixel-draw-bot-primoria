@@ -13,9 +13,10 @@ Bạn có thể đọc hướng dẫn này bằng tiếng Anh hoặc tiếng Vi�
 
 Pixel Draw Bot paints `images/drawing.png` onto the Primoria drawing canvas. It clicks one grid square at a time, using the colors from the in-game hex picker.
 
-Get the project folder first. Two ways are in [Get the code](#get-the-code). Then run it from that folder:
+Get the project folder first. Two ways are in [Get the code](#get-the-code). Then, from that folder, install the libraries and run the bot:
 
 ```text
+pip install -r requirements.txt
 python draw-bot.py
 ```
 
@@ -65,7 +66,7 @@ Git is the program that copies the project from GitHub. Install it once, then us
 
 - Windows.
 - Python 3, installed from the Microsoft Store (steps below).
-- Pillow and PyAutoGUI, installed with the one command in the steps below.
+- The libraries in `requirements.txt` (Pillow, PyAutoGUI, and NumPy), installed with the command in the steps below.
 - Primoria open on the drawing screen, with the hex color table visible.
 - Your picture saved as `images/drawing.png`. That name is fixed.
 
@@ -84,17 +85,17 @@ Git is the program that copies the project from GitHub. Install it once, then us
 
    You should see a version number, such as `Python 3.13.x`.
 
-#### Install the two libraries
+#### Install the libraries
 
-Pillow and PyAutoGUI are the two add-ons the bot needs. Install them once, from the project folder.
+`requirements.txt` lists the libraries the bot needs. Install them once, from the project folder.
 
-1. In File Explorer, open the project folder. You should see `draw-bot.py` in the file list.
+1. In File Explorer, open the project folder. You should see `draw-bot.py` and `requirements.txt` in the file list.
 2. Click the address bar. That is the box at the top that shows the folder path.
 3. Type `powershell` and press Enter. A window opens, already in this folder.
 4. Copy the next line, click the window, paste it, and press Enter:
 
    ```text
-   pip install pillow pyautogui
+   pip install -r requirements.txt
    ```
 
 5. Wait until the text stops scrolling. The last lines include `Successfully installed`.
@@ -111,9 +112,9 @@ Pictures live in the `images` folder. The color list stays in the project folder
 | File | What it is |
 | --- | --- |
 | `images/drawing.png` | The picture to paint. Replace this file with your own art. |
-| `images/preview.png` | A large copy of the grid the bot will paint. Written every run. |
-| `images/palette_preview.png` | A check image from a color scan, with a magenta dot on each swatch. |
-| `images/palette_capture_debug.png` | The last failed color-table grab. Magenta dots mark swatches the bot did find. |
+| `images/preview/preview.png` | A large copy of the grid the bot will paint. Written every run. |
+| `images/palette/palette_preview.png` | A check image from a color scan, with a magenta dot on each swatch. |
+| `images/palette/palette_capture_debug.png` | The last failed color-table grab. Magenta dots mark swatches the bot did find. |
 | `palette_colors.csv` | The 250 picker colors, saved so later runs skip the scan. |
 
 ### Before you start
@@ -124,7 +125,7 @@ Pictures live in the `images` folder. The color list stays in the project folder
 4. Put the picture you want in the `images` folder and name it `drawing.png`. Make that file square first. The bot keeps the picture's shape, centers it on the grid, and leaves the extra rows or columns empty.
 5. Leave the hex color table open on the drawing screen. Automatic mode has to see it and click it.
 
-   <img src="images/example-base.png" alt="Primoria drawing screen with the hex color table open and the canvas height scale at 110%" width="700" height="400">
+   <img src="images/example/example-base.png" alt="Primoria drawing screen with the hex color table open and the canvas height scale at 110%" width="700" height="400">
 
 ### Run
 
@@ -189,15 +190,15 @@ The scan works like this:
 1. Leave the drawing screen open, with the color list visible.
 2. Hover the **top-left corner of the hex table**, just outside the first color.
 
-   <img src="images/example-hex-corner.png" alt="Mouse here at the top-left corner of the hex color table, just outside the first color" width="700" height="400">
+   <img src="images/example/example-hex-corner.png" alt="Mouse here at the top-left corner of the hex color table, just outside the first color" width="700" height="400">
 
 3. Press Enter. You have **5 seconds** to settle the mouse. The bot then photographs that area.
 4. At least 20 hexes must be in view. If the photo is black, too small, or missing hexes, the bot asks you to try again. Press Enter to retry, `N` to stop, or type `manual` to pick colors by hand.
 5. The bot clicks the picker so the game is in front, then **drags the list downward with the left mouse button**. It does not use the wheel. The wheel zooms the picture.
 6. It keeps dragging until a drag no longer moves the list, then drags back to the top.
-7. It writes `palette_colors.csv` and `images/palette_preview.png`.
+7. It writes `palette_colors.csv` and `images/palette/palette_preview.png`.
 
-Open `images/palette_preview.png` if you want to check the scan. Magenta dots should sit on the hexes, not on buttons or empty panel.
+Open `images/palette/palette_preview.png` if you want to check the scan. Magenta dots should sit on the hexes, not on buttons or empty panel.
 
 The bot then asks **Use these colors?**
 
@@ -211,7 +212,7 @@ If the saved colors are wrong, delete `palette_colors.csv` and run the bot again
 
 #### 5. The picture
 
-The bot then prepares `images/drawing.png` and writes `images/preview.png`. You do not get a separate pause for this. The next prompt waits while you look at the preview.
+The bot then prepares `images/drawing.png` and writes `images/preview/preview.png`. You do not get a separate pause for this. The next prompt waits while you look at the preview.
 
 What the preparation does:
 
@@ -221,7 +222,7 @@ What the preparation does:
 - The picture is fitted inside the grid without stretching, then centered. Make `images/drawing.png` square first so the drawing fills the canvas.
 - Each pixel is mapped to the nearest color in `palette_colors.csv`.
 
-`images/preview.png` is the grid scaled up 20 times, on a light gray background, so painted white is still visible. Empty space around the drawing is not painted. Compare this file with what you expect before you mark the canvas. If it looks wrong, close the bot, fix `images/drawing.png` or the CSV, and run again.
+`images/preview/preview.png` is the grid scaled up 20 times, on a light gray background, so painted white is still visible. Empty space around the drawing is not painted. Compare this file with what you expect before you mark the canvas. If it looks wrong, close the bot, fix `images/drawing.png` or the CSV, and run again.
 
 The console then reports how many colors and how many squares this run will click. Colors are painted **largest group first**.
 
@@ -234,7 +235,7 @@ The bot needs the center of two squares so it can measure the step between them.
 3. Press Enter, then leave the mouse there. The bot counts down from 5 and reads the position.
 4. Hover the **center of the bottom-right square** and do the same.
 
-   <img src="images/example-canvas-corner-selected.png" alt="Canvas height scale at 110%, with arrows marking that control and the bottom-right corner of the grid" width="700" height="400">
+   <img src="images/example/example-canvas-corner-selected.png" alt="Canvas height scale at 110%, with arrows marking that control and the bottom-right corner of the grid" width="700" height="400">
 
 It prints the step, for example how many screen pixels each square is across and down. Width and height must match, with about half a square of slack. If they do not:
 
@@ -295,9 +296,9 @@ If you stop in the middle, the squares already clicked stay painted. Start a new
 
 ### If something looks wrong
 
-**The colors in the game do not match the preview.** Delete `palette_colors.csv` and run again so the bot scans the hex table. Check `images/palette_preview.png` before you accept the new colors.
+**The colors in the game do not match the preview.** Delete `palette_colors.csv` and run again so the bot scans the hex table. Check `images/palette/palette_preview.png` before you accept the new colors.
 
-**The scan says it needs more colors, or the photo is black.** The game window must be the size you chose for the screen, and it must be in front. Hover the outer top-left corner of the hex table, just outside the first color, not the middle of a swatch. Leave the mouse still during the countdown. Open `images/palette_capture_debug.png` to see what the bot photographed and how many swatches it found.
+**The scan says it needs more colors, or the photo is black.** The game window must be the size you chose for the screen, and it must be in front. Hover the outer top-left corner of the hex table, just outside the first color, not the middle of a swatch. Leave the mouse still during the countdown. Open `images/palette/palette_capture_debug.png` to see what the bot photographed and how many swatches it found.
 
 **The list does not scroll.** Click the color table once so the game is in front, then run that step again. The bot drags with the left button. Do not scroll the list with the wheel while it is working. The wheel zooms the picture.
 
@@ -307,7 +308,7 @@ If you stop in the middle, the squares already clicked stay painted. Start a new
 
 **White showed up in the wrong place.** White outside the drawing is removed. White inside a closed outline is kept on purpose. If a white area is open to the edge of the picture, it is treated as background and will not be painted.
 
-**You want to paint a different picture.** Replace `images/drawing.png`, run the bot again, and check `images/preview.png` before you let it click.
+**You want to paint a different picture.** Replace `images/drawing.png`, run the bot again, and check `images/preview/preview.png` before you let it click.
 
 ### Timing
 
@@ -331,7 +332,7 @@ A 128×128 canvas with many colors takes a long time. Count the squares printed 
 | `draw-bot.py` | Starts the program. Screen scaling is set before any mouse library loads. |
 | `drawbot/cli.py` | Asks the questions and calls the other steps in order. |
 | `drawbot/i18n.py` | English and Vietnamese text, and the language chosen at the start. |
-| `drawbot/image_prep.py` | Crops the picture, removes outside white, resizes it onto the grid, maps colors, and writes `images/preview.png`. |
+| `drawbot/image_prep.py` | Crops the picture, removes outside white, resizes it onto the grid, maps colors, and writes `images/preview/preview.png`. |
 | `drawbot/palette.py` | Loads or scans the picker, drags the hex list, and finds the swatch to click. |
 | `drawbot/swatches.py` | Finds the hexes in a screenshot of the picker. |
 | `drawbot/painter.py` | Clicks each swatch, then clicks every square of that color. |
@@ -345,9 +346,10 @@ A 128×128 canvas with many colors takes a long time. Count the squares printed 
 
 Pixel Draw Bot là công cụ tự động vẽ ảnh `images/drawing.png` lên khung vẽ trong Primoria. Bot lần lượt tô từng ô trên lưới bằng các màu có sẵn trong bảng màu lục giác của game.
 
-Trước tiên, bạn cần tải dự án về máy theo một trong hai cách ở mục [Lấy mã nguồn](#lay-ma-nguon). Sau đó, chạy lệnh sau trong thư mục dự án:
+Trước tiên, bạn cần tải dự án về máy theo một trong hai cách ở mục [Lấy mã nguồn](#lay-ma-nguon). Sau đó, trong thư mục dự án, cài các thư viện rồi chạy bot:
 
 ```text
+pip install -r requirements.txt
 python draw-bot.py
 ```
 
@@ -399,7 +401,7 @@ Lệnh `cd` giúp bạn chuyển vào thư mục dự án. Hãy tiếp tục th�
 
 - Máy tính chạy Windows.
 - Python 3, cài đặt từ Microsoft Store theo hướng dẫn bên dưới.
-- Hai thư viện Pillow và PyAutoGUI, có thể cài đặt bằng một lệnh duy nhất.
+- Các thư viện trong `requirements.txt` (Pillow, PyAutoGUI và NumPy), cài bằng lệnh ở các bước bên dưới.
 - Game Primoria đã mở ở giao diện vẽ và đang hiển thị bảng màu lục giác.
 - Ảnh cần vẽ được lưu tại `images/drawing.png`. Bạn phải giữ nguyên tên tệp này.
 
@@ -418,17 +420,17 @@ Lệnh `cd` giúp bạn chuyển vào thư mục dự án. Hãy tiếp tục th�
 
    Nếu thành công, terminal sẽ hiển thị phiên bản Python, chẳng hạn `Python 3.13.x`.
 
-#### Cài đặt hai thư viện cần thiết
+#### Cài đặt các thư viện
 
-Pillow và PyAutoGUI là hai thư viện mà bot cần để hoạt động. Bạn chỉ cần cài đặt chúng một lần theo các bước sau:
+Tệp `requirements.txt` liệt kê các thư viện mà bot cần. Bạn chỉ cần cài đặt chúng một lần trong thư mục dự án.
 
-1. Mở thư mục dự án trong File Explorer. Bạn sẽ thấy tệp `draw-bot.py` trong thư mục này.
+1. Mở thư mục dự án trong File Explorer. Bạn sẽ thấy tệp `draw-bot.py` và `requirements.txt` trong thư mục này.
 2. Nhấn vào thanh địa chỉ ở phía trên cửa sổ, nơi hiển thị đường dẫn đến thư mục hiện tại.
 3. Gõ `powershell` rồi nhấn Enter. Một cửa sổ PowerShell sẽ mở ra ngay tại thư mục dự án.
 4. Sao chép lệnh bên dưới, dán vào cửa sổ PowerShell rồi nhấn Enter:
 
    ```text
-   pip install pillow pyautogui
+   pip install -r requirements.txt
    ```
 
 5. Chờ quá trình cài đặt hoàn tất. Khi thành công, bạn sẽ thấy dòng thông báo `Successfully installed` ở cuối.
@@ -445,9 +447,9 @@ Các tệp ảnh được lưu trong thư mục `images`, còn danh sách màu �
 | Tệp | Mô tả |
 | --- | --- |
 | `images/drawing.png` | Ảnh gốc cần vẽ. Thay tệp này bằng ảnh của bạn. |
-| `images/preview.png` | Ảnh xem trước được phóng to để bạn kiểm tra hình mà bot sẽ vẽ. Tệp được tạo lại mỗi lần chạy. |
-| `images/palette_preview.png` | Ảnh dùng để kiểm tra kết quả quét bảng màu. Mỗi ô màu được đánh dấu bằng một chấm hồng tím (magenta). |
-| `images/palette_capture_debug.png` | Lần chụp bảng màu gần nhất bị lỗi. Chấm magenta là các ô màu bot đã nhận ra. |
+| `images/preview/preview.png` | Ảnh xem trước được phóng to để bạn kiểm tra hình mà bot sẽ vẽ. Tệp được tạo lại mỗi lần chạy. |
+| `images/palette/palette_preview.png` | Ảnh dùng để kiểm tra kết quả quét bảng màu. Mỗi ô màu được đánh dấu bằng một chấm hồng tím (magenta). |
+| `images/palette/palette_capture_debug.png` | Lần chụp bảng màu gần nhất bị lỗi. Chấm magenta là các ô màu bot đã nhận ra. |
 | `palette_colors.csv` | Danh sách 250 màu trong game, được lưu lại để bot không phải quét bảng màu ở những lần chạy sau. |
 
 ### Trước khi bắt đầu
@@ -458,7 +460,7 @@ Các tệp ảnh được lưu trong thư mục `images`, còn danh sách màu �
 4. Chuẩn bị ảnh có tỷ lệ 1:1 (ảnh vuông), đặt vào thư mục `images` và đổi tên thành `drawing.png`. Bot sẽ giữ nguyên tỷ lệ ảnh, căn giữa trên lưới và không tô các hàng hoặc cột còn trống.
 5. Giữ bảng màu lục giác mở trên giao diện vẽ để bot có thể nhận diện và chọn màu trong chế độ tự động.
 
-   <img src="images/example-base.png" alt="Giao diện vẽ trong Primoria với bảng màu lục giác đang mở và tỷ lệ chiều cao khung vẽ được đặt ở mức 110%" width="700" height="400">
+   <img src="images/example/example-base.png" alt="Giao diện vẽ trong Primoria với bảng màu lục giác đang mở và tỷ lệ chiều cao khung vẽ được đặt ở mức 110%" width="700" height="400">
 
 ### Cách chạy bot
 
@@ -523,15 +525,15 @@ Quá trình quét bảng màu diễn ra như sau:
 1. Giữ giao diện vẽ mở và đảm bảo bảng màu đang hiển thị trên màn hình.
 2. Đưa con trỏ chuột đến **góc trên bên trái của bảng màu lục giác**, ngay sát mép ngoài của ô màu đầu tiên.
 
-   <img src="images/example-hex-corner.png" alt="Vị trí đặt con trỏ chuột ở góc trên bên trái của bảng màu lục giác, ngay sát mép ngoài của ô màu đầu tiên" width="700" height="400">
+   <img src="images/example/example-hex-corner.png" alt="Vị trí đặt con trỏ chuột ở góc trên bên trái của bảng màu lục giác, ngay sát mép ngoài của ô màu đầu tiên" width="700" height="400">
 
 3. Nhấn Enter. Bạn có **5 giây** để đặt con trỏ vào đúng vị trí và giữ nguyên. Sau khi đếm ngược, bot sẽ chụp ảnh vùng bảng màu.
 4. Phải có ít nhất 20 ô màu lục giác hiển thị trong vùng chụp. Nếu ảnh chụp bị đen, vùng chụp quá nhỏ hoặc không có đủ ô màu, bot sẽ yêu cầu thử lại. Nhấn Enter để thử lại, nhập `N` để dừng hoặc nhập `thu cong` để tự chọn màu khi vẽ.
 5. Bot nhấp vào bảng màu để đưa cửa sổ game lên phía trước, sau đó **giữ nút chuột trái và kéo danh sách xuống**. Bot không dùng con lăn chuột vì thao tác này sẽ làm phóng to hoặc thu nhỏ hình vẽ.
 6. Bot tiếp tục kéo cho đến khi danh sách không còn di chuyển được nữa, sau đó kéo trở lại đầu danh sách.
-7. Bot lưu kết quả vào hai tệp `palette_colors.csv` và `images/palette_preview.png`.
+7. Bot lưu kết quả vào hai tệp `palette_colors.csv` và `images/palette/palette_preview.png`.
 
-Bạn có thể mở `images/palette_preview.png` để kiểm tra kết quả quét. Các chấm hồng tím phải nằm trên các ô màu lục giác, không nằm trên nút bấm hay vùng trống của bảng màu.
+Bạn có thể mở `images/palette/palette_preview.png` để kiểm tra kết quả quét. Các chấm hồng tím phải nằm trên các ô màu lục giác, không nằm trên nút bấm hay vùng trống của bảng màu.
 
 Sau đó, bot sẽ hỏi **Dùng các màu này?**
 
@@ -545,7 +547,7 @@ Nếu bảng màu đã lưu không chính xác, hãy xóa `palette_colors.csv` r
 
 #### 5. Xử lý ảnh và kiểm tra ảnh xem trước
 
-Bot sẽ tự động xử lý ảnh `images/drawing.png` và tạo tệp `images/preview.png`. Bot không dừng riêng ở bước này, nhưng bạn có thể kiểm tra ảnh xem trước trong lúc bot chờ bạn trả lời câu hỏi tiếp theo.
+Bot sẽ tự động xử lý ảnh `images/drawing.png` và tạo tệp `images/preview/preview.png`. Bot không dừng riêng ở bước này, nhưng bạn có thể kiểm tra ảnh xem trước trong lúc bot chờ bạn trả lời câu hỏi tiếp theo.
 
 Trong quá trình xử lý, bot sẽ:
 
@@ -555,7 +557,7 @@ Trong quá trình xử lý, bot sẽ:
 - Điều chỉnh kích thước ảnh cho vừa với lưới, giữ nguyên tỷ lệ và căn giữa để ảnh không bị biến dạng. Nên chuẩn bị `images/drawing.png` dưới dạng ảnh vuông để tận dụng tối đa diện tích khung vẽ.
 - Chuyển từng điểm ảnh sang màu gần giống nhất trong `palette_colors.csv`.
 
-Tệp `images/preview.png` là ảnh xem trước của lưới được phóng to gấp 20 lần trên nền xám nhạt, giúp bạn dễ dàng phân biệt những ô được tô màu trắng với phần để trống. Bot sẽ không tô các vùng trống xung quanh hình. Hãy kiểm tra ảnh xem trước trước khi xác định vị trí khung vẽ. Nếu kết quả chưa đúng như mong muốn, hãy dừng bot, chỉnh lại `images/drawing.png` hoặc tệp CSV rồi chạy lại.
+Tệp `images/preview/preview.png` là ảnh xem trước của lưới được phóng to gấp 20 lần trên nền xám nhạt, giúp bạn dễ dàng phân biệt những ô được tô màu trắng với phần để trống. Bot sẽ không tô các vùng trống xung quanh hình. Hãy kiểm tra ảnh xem trước trước khi xác định vị trí khung vẽ. Nếu kết quả chưa đúng như mong muốn, hãy dừng bot, chỉnh lại `images/drawing.png` hoặc tệp CSV rồi chạy lại.
 
 Tiếp đó, terminal sẽ thông báo tổng số màu và số ô cần tô trong lần vẽ này. Bot sẽ **ưu tiên vẽ màu có nhiều ô nhất trước**.
 
@@ -568,7 +570,7 @@ Bot cần xác định tọa độ tâm của hai ô ở hai góc đối diện 
 3. Nhấn Enter rồi giữ con trỏ ở đúng vị trí đó. Bot sẽ đếm ngược 5 giây trước khi ghi nhận tọa độ chuột.
 4. Thực hiện tương tự với **ô ở góc dưới bên phải** của lưới.
 
-   <img src="images/example-canvas-corner-selected.png" alt="Tỷ lệ chiều cao khung vẽ được đặt ở mức 110%, với các mũi tên chỉ vị trí điều chỉnh và ô ở góc dưới bên phải của lưới" width="700" height="400">
+   <img src="images/example/example-canvas-corner-selected.png" alt="Tỷ lệ chiều cao khung vẽ được đặt ở mức 110%, với các mũi tên chỉ vị trí điều chỉnh và ô ở góc dưới bên phải của lưới" width="700" height="400">
 
 Bot sẽ hiển thị khoảng cách giữa các ô theo chiều ngang và chiều dọc, tính bằng pixel trên màn hình. Hai chiều phải bằng nhau trong giới hạn sai số cho phép khoảng nửa ô. Nếu không đạt yêu cầu:
 
@@ -629,9 +631,9 @@ Nếu dừng giữa chừng, những ô đã tô vẫn được giữ nguyên tr
 
 ### Khắc phục sự cố
 
-**Màu trong game không giống với ảnh xem trước.** Xóa `palette_colors.csv` rồi chạy lại bot để quét lại bảng màu. Kiểm tra `images/palette_preview.png` trước khi xác nhận sử dụng bảng màu mới.
+**Màu trong game không giống với ảnh xem trước.** Xóa `palette_colors.csv` rồi chạy lại bot để quét lại bảng màu. Kiểm tra `images/palette/palette_preview.png` trước khi xác nhận sử dụng bảng màu mới.
 
-**Bot báo không đủ số ô màu hoặc ảnh chụp bảng màu bị đen.** Đảm bảo cửa sổ game có đúng độ phân giải đã chọn khi chạy bot và không bị cửa sổ khác che khuất. Đặt con trỏ ở góc trên bên trái, sát mép ngoài của ô màu đầu tiên, không đặt giữa ô màu. Giữ nguyên vị trí chuột trong thời gian đếm ngược. Mở `images/palette_capture_debug.png` để xem ảnh bot vừa chụp và số ô màu đã nhận ra.
+**Bot báo không đủ số ô màu hoặc ảnh chụp bảng màu bị đen.** Đảm bảo cửa sổ game có đúng độ phân giải đã chọn khi chạy bot và không bị cửa sổ khác che khuất. Đặt con trỏ ở góc trên bên trái, sát mép ngoài của ô màu đầu tiên, không đặt giữa ô màu. Giữ nguyên vị trí chuột trong thời gian đếm ngược. Mở `images/palette/palette_capture_debug.png` để xem ảnh bot vừa chụp và số ô màu đã nhận ra.
 
 **Danh sách màu không cuộn được.** Nhấp vào bảng màu một lần để đưa cửa sổ game lên phía trước, sau đó thử lại bước đó. Bot cuộn danh sách bằng cách giữ và kéo chuột trái. Không sử dụng con lăn chuột khi bot đang hoạt động, vì thao tác này sẽ phóng to hoặc thu nhỏ hình vẽ.
 
@@ -641,7 +643,7 @@ Nếu dừng giữa chừng, những ô đã tô vẫn được giữ nguyên tr
 
 **Vùng màu trắng không hiển thị như mong muốn.** Các vùng màu trắng nằm ngoài hình vẽ sẽ được loại bỏ, còn các vùng màu trắng nằm trong đường viền kín sẽ được giữ lại. Nếu một vùng trắng nối liền với mép ngoài của ảnh, bot sẽ xem đó là phần nền và không tô màu.
 
-**Bạn muốn vẽ một ảnh khác.** Thay tệp `images/drawing.png` bằng ảnh mới, chạy lại bot và kiểm tra `images/preview.png` trước khi bắt đầu vẽ.
+**Bạn muốn vẽ một ảnh khác.** Thay tệp `images/drawing.png` bằng ảnh mới, chạy lại bot và kiểm tra `images/preview/preview.png` trước khi bắt đầu vẽ.
 
 ### Thời gian vẽ và các khoảng chờ
 
@@ -665,7 +667,7 @@ Tệp `drawbot/cli.py` điều phối toàn bộ quy trình theo thứ tự: ch�
 | `draw-bot.py` | Khởi động chương trình và thiết lập tỷ lệ hiển thị màn hình trước khi nạp các thư viện điều khiển chuột. |
 | `drawbot/cli.py` | Hiển thị các câu hỏi và điều phối từng bước theo đúng thứ tự. |
 | `drawbot/i18n.py` | Quản lý nội dung tiếng Anh, tiếng Việt và ngôn ngữ được chọn khi khởi động. |
-| `drawbot/image_prep.py` | Cắt ảnh, loại bỏ nền trắng bên ngoài, điều chỉnh kích thước ảnh cho vừa với lưới, ánh xạ màu và tạo `images/preview.png`. |
+| `drawbot/image_prep.py` | Cắt ảnh, loại bỏ nền trắng bên ngoài, điều chỉnh kích thước ảnh cho vừa với lưới, ánh xạ màu và tạo `images/preview/preview.png`. |
 | `drawbot/palette.py` | Tải hoặc quét bảng màu, cuộn danh sách và tìm ô màu cần chọn. |
 | `drawbot/swatches.py` | Nhận diện các ô màu lục giác trong ảnh chụp bảng màu. |
 | `drawbot/painter.py` | Chọn từng màu và điều khiển chuột để tô các ô tương ứng trên khung vẽ. |

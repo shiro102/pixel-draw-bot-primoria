@@ -24,17 +24,11 @@ class IdealSquareStepTests(unittest.TestCase):
         use_screen(1920, 1080)
         self.assertGreater(ideal_square_step(32), ideal_square_step(64))
 
-    def test_2560x1440_128_grid_ideal_is_6(self):
-        """Confirmed by real measurement: 128-grid step = 6.0 px at 110% on 2560×1440."""
-        use_screen(2560, 1440)
-        self.assertAlmostEqual(ideal_square_step(128), 6.0, places=5)
-
-    def test_2560_is_larger_than_1920(self):
-        use_screen(1920, 1080)
-        base = ideal_square_step(64)
-        use_screen(2560, 1440)
-        scaled = ideal_square_step(64)
-        self.assertGreater(scaled, base)
+    def test_both_screens_use_the_same_128_grid_ideal(self):
+        """A 128 grid is 6.0 px per cell at 110% on both window sizes."""
+        for screen in SCREEN_OPTIONS:
+            use_screen(*screen)
+            self.assertAlmostEqual(ideal_square_step(128), 6.0, places=5)
 
     def test_step_near_ideal_allows_small_drift(self):
         ideal = 10.6

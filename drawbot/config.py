@@ -46,11 +46,11 @@ def chosen_screen():
 GRID_OPTIONS = (16, 32, 64, 128)
 DEFAULT_GRID = 32
 # Total canvas span in screen pixels at 110% height scale.
-# Measured on a real 2560×1440 screen: 128-grid step = 6.0 px → span = 768 px.
-# 1920×1080 scales by 1080/1440 = 0.75 → span = 576 px (step = 4.5 for 128).
+# A 128 grid measures about 6.0 px per cell (span = 768 px). The canvas keeps
+# that on-screen size for both game-window sizes.
 _CANVAS_SPAN_110 = {
-    (1920, 1080): 576.0,   # 4.5 px/cell × 128
-    (2560, 1440): 768.0,   # 6.0 px/cell × 128  (confirmed by measurement)
+    (1920, 1080): 768.0,   # 6.0 px/cell × 128
+    (2560, 1440): 768.0,   # 6.0 px/cell × 128
 }
 IDEAL_STEP_TOLERANCE = 0.12
 
@@ -72,9 +72,10 @@ def step_near_ideal(step_x, step_y, ideal=None, grid=None, screen=None):
 COLORS = 24                # used only if you skip automatic palette picking
 IMAGES_DIR = "images"
 IMAGE_PATH = "images/drawing.png"  # input image
-PREVIEW_PATH = "images/preview.png"
-PALETTE_PREVIEW_PATH = "images/palette_preview.png"
-PALETTE_CAPTURE_DEBUG_PATH = "images/palette_capture_debug.png"
+PREVIEW_DIR = "images/preview"
+PREVIEW_PATH = "images/preview/preview.png"
+PALETTE_PREVIEW_PATH = "images/palette/palette_preview.png"
+PALETTE_CAPTURE_DEBUG_PATH = "images/palette/palette_capture_debug.png"
 PALETTE_FILE = "palette_colors.csv"  # fixed picker colors, so extraction can be skipped
 CLICK_DELAY = 0.03         # mouse pause between clicks
 COUNTDOWN = 5              # seconds before reading a mouse position
@@ -93,3 +94,19 @@ PAINT_SETTLE_TIME = 0.045
 SWATCH_MAX_CHANNEL_ERROR = 8
 PAINT_AUDIT_PATH = "images/paint_audit.csv"
 PAINT_CAPTURE_PATH = "images/paint_capture.png"
+
+# Image quantization modes
+IMAGE_MODES = ("oklab", "adaptive", "rgb")
+DEFAULT_IMAGE_MODE = "oklab"
+OKLAB_LIGHTNESS_WEIGHT = 1.15
+DIFFUSION_STRENGTH = 0.85
+DIFFUSION_EDGE_LOW = 0.025
+DIFFUSION_EDGE_HIGH = 0.10
+DIFFUSION_ERROR_LIMIT = 0.12
+
+# Enhanced RGB mode only. Set contrast/saturation to 1.0 and sharpening
+# strength to 0.0 for unmodified nearest-RGB matching.
+RGB_CONTRAST = 1.12
+RGB_SATURATION = 1.08
+RGB_SHARPEN_STRENGTH = 0.65
+RGB_SHARPEN_LIMIT = 12.0  # maximum luminance adjustment, in 8-bit units

@@ -1,11 +1,17 @@
 """Turn the source picture into a grid of palette colors, grouped for painting."""
-from collections import Counter, defaultdict, deque
+from collections import defaultdict, deque
 from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageEnhance, ImageOps, ImageFilter
+import numpy as np
+from PIL import Image, ImageChops, ImageOps
 
-from drawbot.config import BACKGROUND_RGB, PREVIEW_PATH
+from drawbot.config import (
+    BACKGROUND_RGB, PREVIEW_PATH, DEFAULT_IMAGE_MODE,
+    OKLAB_LIGHTNESS_WEIGHT, DIFFUSION_STRENGTH,
+    DIFFUSION_EDGE_LOW, DIFFUSION_EDGE_HIGH, DIFFUSION_ERROR_LIMIT,
+    RGB_CONTRAST, RGB_SATURATION, RGB_SHARPEN_STRENGTH, RGB_SHARPEN_LIMIT,
+)
 from drawbot.console import say
 from drawbot.i18n import t
 
@@ -43,7 +49,7 @@ def _oklab(rgb):
 def _perceptual_distance(c1, c2):
     l1, a1, b1 = _oklab(c1)
     l2, a2, b2 = _oklab(c2)
-    return (1.15 * (l1 - l2)) ** 2 + (a1 - a2) ** 2 + (b1 - b2) ** 2
+    return (OKLAB_LIGHTNESS_WEIGHT * (l1 - l2)) ** 2 + (a1 - a2) ** 2 + (b1 - b2) ** 2
 
 
 def nearest_palette_color(color, palette):
@@ -57,100 +63,195 @@ def nearest_palette_color(color, palette):
     return best
 
 
-def _palette_preserving_grade(image, tone_strength=1.0):
-    """Gently restore skin and cool colors before fixed-palette matching."""
-    if tone_strength <= 0:
-        return image
+# Matrix coefficients follow the standard OKLab transform.
+_RGB_TO_LMS = np.array([
+    [0.4122214708, 0.5363325363, 0.0514459929],
+    [0.2119034982, 0.6806995451, 0.1073969566],
+    [0.0883024619, 0.2817188376, 0.6299787005],
+])
+_LMS_TO_OKLAB = np.array([
+    [0.2104542553, 0.7936177850, -0.0040720468],
+    [1.9779984951, -2.4285922050, 0.4505937099],
+    [0.0259040371, 0.7827717662, -0.8086757660],
+])
 
-    out = ImageEnhance.Brightness(image).enhance(1.03)
-    out = ImageEnhance.Contrast(out).enhance(1.02)
-    out = ImageEnhance.Color(out).enhance(1.10)
 
-    pixels = out.load()
-    width, height = out.size
+def rgb_to_oklab(rgb):
+    """Convert sRGB values in [0, 255] to OKLab, retaining array shape."""
+    rgb = np.asarray(rgb, dtype=np.float64) / 255.0
+    linear = np.where(rgb <= 0.04045, rgb / 12.92,
+                      ((rgb + 0.055) / 1.055) ** 2.4)
+    return np.cbrt(linear @ _RGB_TO_LMS.T) @ _LMS_TO_OKLAB.T
 
-    warm = 26 * tone_strength
-    cool = 10 * tone_strength
-    lip = 8 * tone_strength
+
+def _palette_arrays(palette):
+    rgb = np.asarray(palette)
+    if (rgb.ndim != 2 or rgb.shape[0] == 0 or rgb.shape[1] != 3
+            or not np.issubdtype(rgb.dtype, np.integer)
+            or np.any(rgb < 0) or np.any(rgb > 255)):
+        raise ValueError("A non-empty palette of integer RGB swatches is required.")
+    rgb = rgb.astype(np.uint8)
+    return rgb, rgb_to_oklab(rgb)
+
+
+def nearest_oklab_index(target, palette_lab):
+    diff = palette_lab - target
+    diff[:, 0] *= OKLAB_LIGHTNESS_WEIGHT
+    return int(np.argmin(np.sum(diff * diff, axis=1)))
+
+
+def quantize_oklab(image, palette):
+    """Direct perceptual matching: no grading, smoothing or diffusion."""
+    source_lab = rgb_to_oklab(np.asarray(image.convert("RGB")))
+    palette_rgb, palette_lab = _palette_arrays(palette)
+    flat = source_lab.reshape(-1, 3)
+    indices = np.empty(len(flat), dtype=np.intp)
+    # Chunk the vectorized calculation to bound memory at 128 x 128.
+    for start in range(0, len(flat), 512):
+        diff = flat[start:start + 512, None, :] - palette_lab[None, :, :]
+        diff[..., 0] *= OKLAB_LIGHTNESS_WEIGHT
+        indices[start:start + 512] = np.argmin(np.sum(diff * diff, axis=2), axis=1)
+    return Image.fromarray(palette_rgb[indices].reshape(source_lab.shape))
+
+
+def enhance_rgb(image, alpha_mask=None):
+    """Gentle RGB grading and bounded, grid-scale luminance sharpening.
+
+    Only fully opaque cells are enhanced. Transparent padding cannot affect
+    the contrast pivot or sharpening of adjacent cells.
+    """
+    if not (0 <= RGB_CONTRAST <= 2 and 0 <= RGB_SATURATION <= 2
+            and 0 <= RGB_SHARPEN_STRENGTH <= 2 and 0 <= RGB_SHARPEN_LIMIT <= 255):
+        raise ValueError("Invalid Enhanced RGB settings.")
+    rgb = np.asarray(image.convert("RGB"), dtype=np.float64)
+    opaque = (np.ones(rgb.shape[:2], dtype=bool) if alpha_mask is None
+              else np.asarray(alpha_mask) >= 250)
+    if opaque.shape != rgb.shape[:2]:
+        raise ValueError("Alpha mask dimensions do not match image.")
+    if not opaque.any():
+        return Image.fromarray(rgb.astype(np.uint8))
+    # Use a common luminance pivot to avoid per-channel contrast shifts.
+    luma_weights = np.array([0.299, 0.587, 0.114])
+    luma = rgb @ luma_weights
+    pivot = float(luma[opaque].mean())
+    graded = pivot + (rgb - pivot) * RGB_CONTRAST
+    gray = graded @ luma_weights
+    graded = gray[..., None] + (graded - gray[..., None]) * RGB_SATURATION
+    graded = np.clip(graded, 0, 255)
+    # Unsharp luminance on the actual game grid, not the full-size source.
+    # Avoid using non-opaque neighbors in the local average.
+    gray = graded @ luma_weights
+    height, width = gray.shape
+    padded = np.pad(gray * opaque, 1, mode="edge")
+    valid = np.pad(opaque.astype(np.float64), 1, mode="edge")
+    total = np.zeros_like(gray)
+    count = np.zeros_like(gray)
+    for dy in range(3):
+        for dx in range(3):
+            weight = (2 if dy == 1 else 1) * (2 if dx == 1 else 1)
+            total += weight * padded[dy:dy + height, dx:dx + width]
+            count += weight * valid[dy:dy + height, dx:dx + width]
+    blurred = np.divide(total, count, out=gray.copy(), where=count > 0)
+    detail = np.clip((gray - blurred) * RGB_SHARPEN_STRENGTH,
+                     -RGB_SHARPEN_LIMIT, RGB_SHARPEN_LIMIT)
+    graded = np.clip(graded + detail[..., None], 0, 255)
+    # Keep original pure black and white and all non-opaque cells unchanged.
+    editable = opaque & ~np.all(rgb == 255, axis=2) & ~np.all(rgb == 0, axis=2)
+    output = np.where(editable[..., None], graded, rgb)
+    return Image.fromarray(np.rint(output).astype(np.uint8))
+
+
+def quantize_rgb(image, palette, alpha_mask=None):
+    """Enhanced sRGB Euclidean matching (no OKLab and no dithering)."""
+    palette_rgb, _ = _palette_arrays(palette)
+    enhanced = enhance_rgb(image, alpha_mask=alpha_mask)
+    source = np.asarray(enhanced, dtype=np.int32)
+    flat = source.reshape(-1, 3)
+    candidates = palette_rgb.astype(np.int32)
+    indices = np.empty(len(flat), dtype=np.intp)
+    for start in range(0, len(flat), 512):
+        diff = flat[start:start + 512, None, :] - candidates[None, :, :]
+        indices[start:start + 512] = np.argmin(np.sum(diff * diff, axis=2), axis=1)
+    return Image.fromarray(palette_rgb[indices].reshape(source.shape))
+
+
+def build_edge_map(source_lab, active):
+    """Maximum local perceptual contrast, ignoring transparent neighbors."""
+    edges = np.zeros(active.shape, dtype=np.float64)
+    horizontal = np.linalg.norm(source_lab[:, 1:] - source_lab[:, :-1], axis=2)
+    horizontal *= active[:, 1:] & active[:, :-1]
+    edges[:, 1:] = np.maximum(edges[:, 1:], horizontal)
+    edges[:, :-1] = np.maximum(edges[:, :-1], horizontal)
+    vertical = np.linalg.norm(source_lab[1:] - source_lab[:-1], axis=2)
+    vertical *= active[1:] & active[:-1]
+    edges[1:] = np.maximum(edges[1:], vertical)
+    edges[:-1] = np.maximum(edges[:-1], vertical)
+    return edges
+
+
+def diffusion_gate(contrast):
+    return 1.0 - np.clip((contrast - DIFFUSION_EDGE_LOW) /
+                         (DIFFUSION_EDGE_HIGH - DIFFUSION_EDGE_LOW), 0.0, 1.0)
+
+
+def quantize_adaptive(image, palette, alpha_mask=None):
+    """Serpentine Floyd-Steinberg diffusion, gated by original OKLab edges."""
+    if not (0 <= DIFFUSION_STRENGTH <= 1 and
+            0 <= DIFFUSION_EDGE_LOW < DIFFUSION_EDGE_HIGH and
+            DIFFUSION_ERROR_LIMIT > 0):
+        raise ValueError("Invalid adaptive diffusion settings.")
+    source_rgb = np.asarray(image.convert("RGB"))
+    source_lab = rgb_to_oklab(source_rgb)
+    palette_rgb, palette_lab = _palette_arrays(palette)
+    height, width = source_rgb.shape[:2]
+    active = (np.ones((height, width), dtype=bool) if alpha_mask is None
+              else np.asarray(alpha_mask) >= 20)
+    if active.shape != (height, width):
+        raise ValueError("Alpha mask dimensions do not match image.")
+    gates = diffusion_gate(build_edge_map(source_lab, active))
+    work = source_lab.copy()
+    output = np.empty_like(source_rgb)
+    output[:] = palette_rgb[nearest_oklab_index(rgb_to_oklab(BACKGROUND_RGB), palette_lab)]
 
     for y in range(height):
-        for x in range(width):
-            red, green, blue = pixels[x, y]
-            high = max(red, green, blue)
-            low = min(red, green, blue)
-            sat = 0.0 if high == 0 else (high - low) / high
-            lum = (red + green + blue) / 3.0
-
-            likely_skin = (
-                70 <= lum <= 235 and
-                sat <= 0.32 and
-                red >= green - 18 and
-                blue >= green - 8 and
-                red >= blue - 18
-            )
-            likely_blue = (
-                blue > red + 10 and
-                blue >= green and
-                lum >= 35 and
-                sat <= 0.75
-            )
-            likely_lip = (
-                red >= green + 10 and
-                red >= blue + 6 and
-                lum >= 55
-            )
-
-            if likely_skin:
-                red = min(255, int(round(red + warm)))
-                green = min(255, int(round(green + warm * 0.32)))
-                blue = max(0, int(round(blue - warm * 0.40)))
-            elif likely_blue:
-                green = min(255, int(round(green + cool * 0.30)))
-                blue = min(255, int(round(blue + cool)))
-            elif likely_lip:
-                red = min(255, int(round(red + lip)))
-
-            pixels[x, y] = (red, green, blue)
-
-    return out
-
-
-def _despeckle(image, reference=None):
-    pixels = image.load()
-    reference_rgb = (reference if reference is not None else image).load()
-    width, height = image.size
-    cleaned = image.copy()
-    out = cleaned.load()
-
-    for y in range(1, height - 1):
-        for x in range(1, width - 1):
-            center = pixels[x, y]
-            neighbors = [
-                pixels[x - 1, y - 1], pixels[x, y - 1], pixels[x + 1, y - 1],
-                pixels[x - 1, y],                         pixels[x + 1, y],
-                pixels[x - 1, y + 1], pixels[x, y + 1], pixels[x + 1, y + 1],
-            ]
-            counts = Counter(neighbors)
-            replacement, count = counts.most_common(1)[0]
-            if replacement == center or count < 5:
+        direction = 1 if y % 2 == 0 else -1
+        columns = range(width) if direction == 1 else range(width - 1, -1, -1)
+        for x in columns:
+            if not active[y, x]:
                 continue
-            reference_center = reference_rgb[x, y]
-            center_error = sum((channel - target) ** 2 for channel, target in zip(center, reference_center))
-            replacement_error = sum((channel - target) ** 2 for channel, target in zip(replacement, reference_center))
-            if replacement_error + 64 < center_error:
-                out[x, y] = replacement
-    return cleaned
+            target = work[y, x]
+            index = nearest_oklab_index(target, palette_lab)
+            output[y, x] = palette_rgb[index]
+            error = target - palette_lab[index]
+            magnitude = np.linalg.norm(error)
+            if magnitude > DIFFUSION_ERROR_LIMIT:
+                error *= DIFFUSION_ERROR_LIMIT / magnitude
+            error *= DIFFUSION_STRENGTH
+            source_gate = gates[y, x]
+            if source_gate <= 0 or DIFFUSION_STRENGTH == 0:
+                continue
+            for nx, ny, weight in (
+                (x + direction, y, 7 / 16),
+                (x - direction, y + 1, 3 / 16),
+                (x, y + 1, 5 / 16),
+                (x + direction, y + 1, 1 / 16),
+            ):
+                if not (0 <= nx < width and 0 <= ny < height and active[ny, nx]):
+                    continue
+                contrast = np.linalg.norm(source_lab[y, x] - source_lab[ny, nx])
+                gate = min(source_gate, gates[ny, nx], float(diffusion_gate(contrast)))
+                work[ny, nx] += error * weight * gate
+    return Image.fromarray(output)
 
 
-def map_image_to_palette(image, palette):
-    source = image.load()
-    mapped = Image.new("RGB", image.size)
-    output = mapped.load()
-    width, height = image.size
-    for y in range(height):
-        for x in range(width):
-            output[x, y] = nearest_palette_color(source[x, y], palette)
-    return _despeckle(mapped, image)
+def map_image_to_palette(image, palette, mode=DEFAULT_IMAGE_MODE, *, alpha_mask=None):
+    if mode == "oklab":
+        return quantize_oklab(image, palette)
+    if mode == "adaptive":
+        return quantize_adaptive(image, palette, alpha_mask=alpha_mask)
+    if mode == "rgb":
+        return quantize_rgb(image, palette, alpha_mask=alpha_mask)
+    raise ValueError(f"Unsupported palette mode: {mode}")
 
 
 def knock_out_edge_white(img_rgba, threshold=245):
@@ -190,32 +291,30 @@ def knock_out_edge_white(img_rgba, threshold=245):
     return image
 
 
-def prepare_image(image_path, grid, colors, palette=None, *, tone_strength=1.0, remove_edge_white=True):
-    source = Image.open(image_path).convert("RGBA")
+def prepare_image(image_path, grid, colors, palette=None, *,
+                  mode=DEFAULT_IMAGE_MODE, remove_edge_white=True):
+    """Prepare a faithful full-frame image using the selected fixed-palette mode.
+
+    `colors` is retained for compatibility with the original CLI signature.
+    """
+    if palette is None or len(palette) == 0:
+        raise ValueError("A calibrated game palette is required.")
+    if grid <= 0:
+        raise ValueError("Grid size must be positive.")
+    with Image.open(image_path) as image:
+        source = image.convert("RGBA")
     if remove_edge_white:
         source = knock_out_edge_white(source)
     source = crop_content(source)
-
-    rgb = source.convert("RGB")
-    rgb = ImageEnhance.Contrast(rgb).enhance(1.15)
-    rgb = ImageEnhance.Color(rgb).enhance(1.05)
-    rgb = rgb.filter(ImageFilter.SHARPEN)
-    source = Image.merge("RGBA", (*rgb.split(), source.getchannel("A")))
-
     resized = ImageOps.contain(source, (grid, grid), Image.Resampling.LANCZOS)
     canvas_rgba = Image.new("RGBA", (grid, grid), (255, 255, 255, 0))
     canvas_rgba.paste(resized, ((grid - resized.width) // 2, (grid - resized.height) // 2))
-
-    white_bg = Image.new("RGBA", (grid, grid), BACKGROUND_RGB + (255,))
-    composed = Image.alpha_composite(white_bg, canvas_rgba).convert("RGB")
-
-    if palette:
-        composed = _palette_preserving_grade(composed, tone_strength)
-        quantized_rgb = map_image_to_palette(composed, palette)
-    else:
-        quantized_rgb = composed.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
-
     alpha_mask = canvas_rgba.getchannel("A")
+    background = Image.new("RGBA", (grid, grid), BACKGROUND_RGB + (255,))
+    composed = Image.alpha_composite(background, canvas_rgba).convert("RGB")
+    quantized_rgb = map_image_to_palette(composed, palette, mode=mode, alpha_mask=alpha_mask)
+    if not set(quantized_rgb.getdata()).issubset(set(map(tuple, palette))):
+        raise ValueError("Quantization produced a color outside the game palette.")
     return quantized_rgb, alpha_mask
 
 

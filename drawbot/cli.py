@@ -1,11 +1,13 @@
 """Prompts and the run order: palette, image, canvas corners, then paint."""
 from drawbot.config import (
-    COLORS,
+    DEFAULT_IMAGE_MODE,
     DEFAULT_GRID,
     DEFAULT_SCREEN,
     GRID_OPTIONS,
+    IMAGE_MODES,
     IMAGE_PATH,
     PALETTE_FILE,
+    PREVIEW_DIR,
     PREVIEW_PATH,
     SCREEN_OPTIONS,
     SKIP_BACKGROUND,
@@ -126,6 +128,55 @@ def ask_paint_mode():
         say("warn", t("ask_paint"))
 
 
+def mode_preview_path(mode):
+    """Where the comparison preview for one processing mode is written."""
+    return f"{PREVIEW_DIR}/preview_{mode}.png"
+
+
+def prepare_mode_previews(grid, palette):
+    """Write one preview per mode so the choice can be made by looking at them."""
+    say("step", t("preparing_previews"), gap=True)
+    prepared = {}
+    for mode in IMAGE_MODES:
+        quantized_rgb, alpha_mask = prepare_image(
+            IMAGE_PATH,
+            grid=grid,
+            colors=len(palette),
+            palette=palette,
+            mode=mode,
+            remove_edge_white=False,
+        )
+        save_preview(
+            quantized_rgb,
+            alpha_mask,
+            output_path=mode_preview_path(mode),
+            scale=20,
+            skip_background=SKIP_BACKGROUND,
+        )
+        prepared[mode] = (quantized_rgb, alpha_mask)
+    return prepared
+
+
+def ask_image_mode():
+    """Choose direct OKLab, adaptive diffusion, or Enhanced RGB."""
+    say("step", t("choose_image_mode"), gap=True)
+    say("hint", t("previews_ready", path=f"{PREVIEW_DIR}/"))
+    say("hint", t("image_mode_oklab", path=mode_preview_path("oklab")))
+    say("hint", t("image_mode_adaptive", path=mode_preview_path("adaptive")))
+    say("hint", t("image_mode_rgb", path=mode_preview_path("rgb")))
+    while True:
+        choice = fold(ask(t("ask_image_mode", default=DEFAULT_IMAGE_MODE)))
+        if not choice:
+            return DEFAULT_IMAGE_MODE
+        if choice in ("1", "oklab"):
+            return "oklab"
+        if choice in ("2", "adaptive", "adaptive diffusion"):
+            return "adaptive"
+        if choice in ("3", "rgb", "enhanced rgb", "rgb enhanced"):
+            return "rgb"
+        say("warn", t("warn_image_mode"))
+
+
 def main():
     choose_language()
     width, height = ask_screen()
@@ -146,16 +197,14 @@ def main():
         if palette_result:
             palette, palette_box = palette_result
 
-    say("step", t("preparing"), gap=True)
-    # Match the full-frame, palette-aware reference preview settings.
-    quantized_rgb, alpha_mask = prepare_image(
-        IMAGE_PATH,
-        grid=grid,
-        colors=len(palette) if palette else COLORS,
-        palette=palette,
-        tone_strength=1.0,
-        remove_edge_white=False,
-    )
+    if not palette:
+        say("warn", t("palette_required"))
+        return
+
+    prepared = prepare_mode_previews(grid, palette)
+    mode = ask_image_mode()
+    say("ok", t("using_image_mode", mode={"oklab": "OKLab", "adaptive": "Adaptive Diffusion", "rgb": "Enhanced RGB"}[mode]))
+    quantized_rgb, alpha_mask = prepared[mode]
     save_preview(quantized_rgb, alpha_mask, output_path=PREVIEW_PATH, scale=20, skip_background=SKIP_BACKGROUND)
 
     groups = group_pixels_by_color(

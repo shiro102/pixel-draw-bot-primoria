@@ -27,6 +27,16 @@ _LABELS = {
 
 _TEXT = {
     "en": {
+        "choose_image_mode": "Choose image processing mode.",
+        "preparing_previews": "Preparing a preview for each mode...",
+        "previews_ready": "Previews have been generated in {path}. Please view them and pick one mode.",
+        "image_mode_oklab": "1. OKLab - Clean colors and sharp details. File: {path}",
+        "image_mode_adaptive": "2. Adaptive Diffusion - Improved color blending with edge protection. File: {path}",
+        "image_mode_rgb": "3. Enhanced RGB - Stronger contrast, colors and fine details. File: {path}",
+        "ask_image_mode": "View the previews, then choose 1, 2 or 3, or press Enter for {default}.",
+        "warn_image_mode": "Please choose 1, 2 or 3.",
+        "using_image_mode": "Using {mode}.",
+        "palette_required": "A calibrated game palette is required.",
         "language_set": "Using English.",
         "usual": " (usual)",
         "size_pair": "{width} by {height}",
@@ -120,6 +130,16 @@ _TEXT = {
         "saved_palette_debug": "Saved a debug capture ({count} swatches found): {path}",
     },
     "vi": {
+        "choose_image_mode": "Chọn chế độ xử lý hình ảnh.",
+        "preparing_previews": "Đang tạo ảnh xem trước cho từng chế độ...",
+        "previews_ready": "Ảnh xem trước đã được tạo trong {path}. Hãy xem và chọn một chế độ.",
+        "image_mode_oklab": "1. OKLab - Màu sắc gọn, đường nét rõ ràng. Tệp: {path}",
+        "image_mode_adaptive": "2. Adaptive Diffusion - Phối màu tốt hơn, hạn chế mất chi tiết. Tệp: {path}",
+        "image_mode_rgb": "3. RGB tăng cường - Tăng nhẹ độ tương phản, màu sắc và độ nét. Tệp: {path}",
+        "ask_image_mode": "Xem ảnh xem trước, rồi nhập 1, 2 hoặc 3, hoặc nhấn Enter để dùng {default}.",
+        "warn_image_mode": "Vui lòng chọn 1, 2 hoặc 3.",
+        "using_image_mode": "Đang sử dụng chế độ {mode}.",
+        "palette_required": "Cần có bảng màu đã được hiệu chỉnh.",
         "language_set": "Dùng tiếng Việt.",
         "usual": " (hay dùng)",
         "size_pair": "{width} x {height}",
