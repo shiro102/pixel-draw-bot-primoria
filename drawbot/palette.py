@@ -196,38 +196,45 @@ def _sq_distance(first, second):
     return sum((channel - other) ** 2 for channel, other in zip(first, second))
 
 
-def palette_owns(measured, target, ordered):
-    """Require both an absolute RGB tolerance and an unambiguous nearest match."""
-    if max(abs(a - b) for a, b in zip(measured, target)) > SWATCH_MAX_CHANNEL_ERROR:
-        return False
-    target_distance = _sq_distance(measured, target)
-    for other in ordered:
-        if other == target:
-            continue
-        if _sq_distance(measured, other) <= target_distance:
-            return False
-    return True
+def closest_swatch(swatches, color, ordered=None):
+    """Return the visible swatch nearest to color.
 
-
-def find_swatch(box, color, ordered=None):
-    """Return the current screen point of a palette color, if it is visible."""
-    shot, scale_x, scale_y = grab_palette(box)
+    A neighboring palette color, photographed exactly, is left for its own search.
+    A slightly shaded reading of the requested color still wins, which is what the
+    close gray steps (#333333, #444444) need.
+    """
     best = None
     best_distance = None
-    for swatch in screen_swatches(box, shot, scale_x, scale_y):
-        measured = swatch["color"]
-        if ordered:
-            if not palette_owns(measured, color, ordered):
-                continue
-        elif max(abs(a - b) for a, b in zip(measured, color)) > SWATCH_MAX_CHANNEL_ERROR:
-            continue
-        distance = _sq_distance(measured, color)
+    for swatch in swatches:
+        distance = _sq_distance(swatch["color"], color)
         if best_distance is None or distance < best_distance:
             best_distance = distance
             best = swatch
     if best is None:
         return None
-    return best["x"], best["y"]
+    if not ordered:
+        if max(abs(a - b) for a, b in zip(best["color"], color)) > SWATCH_MAX_CHANNEL_ERROR:
+            return None
+        return best
+    limit = None
+    for other in ordered:
+        if tuple(other) == tuple(color):
+            continue
+        distance = _sq_distance(other, color)
+        if limit is None or distance < limit:
+            limit = distance
+    if limit is not None and best_distance >= limit:
+        return None
+    return best
+
+
+def find_swatch(box, color, ordered=None):
+    """Return the current screen point of a palette color, if it is visible."""
+    shot, scale_x, scale_y = grab_palette(box)
+    chosen = closest_swatch(screen_swatches(box, shot, scale_x, scale_y), color, ordered)
+    if chosen is None:
+        return None
+    return chosen["x"], chosen["y"]
 
 
 def search_direction(box, color, shot, direction, ordered=None):

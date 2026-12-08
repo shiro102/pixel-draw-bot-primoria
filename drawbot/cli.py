@@ -11,14 +11,12 @@ from drawbot.config import (
     PREVIEW_PATH,
     SCREEN_OPTIONS,
     SKIP_BACKGROUND,
-    ideal_square_step,
-    step_near_ideal,
     use_screen,
 )
 from drawbot.console import ask, say
-from drawbot.i18n import choose_language, fold, means_auto, means_manual_paint, t
+from drawbot.i18n import choose_language, fold, means_auto, means_manual_paint, means_no, means_yes, t
 from drawbot.image_prep import group_pixels_by_color, prepare_image, save_preview
-from drawbot.painter import PaintingStopped, draw_pixels, save_paint_audit
+from drawbot.painter import PaintingStopped, draw_pixels, paint_alignment_rows, save_paint_audit
 from drawbot.palette import calibrate_palette, load_palette_colors, locate_palette_box
 from drawbot.platform import capture_position, compute_grid_steps
 
@@ -95,22 +93,40 @@ def ask_grid():
 
 
 
-def _report_measured_step(step_x, step_y, grid):
-    """Print measured step, ideal reference at 110%, and whether each check passed."""
-    ideal = ideal_square_step(grid)
-    say(
-        "ok",
-        t("square_step", step_x=step_x, step_y=step_y, ideal=ideal),
-        gap=True,
+def _report_measured_step(step_x, step_y):
+    """Print the measured square width and height."""
+    say("ok", t("square_step", step_x=step_x, step_y=step_y), gap=True)
+
+
+def _squares_match(top_left, bottom_right, step_x, step_y):
+    """True when the marked corners form a square grid."""
+    span_x = abs(bottom_right.x - top_left.x)
+    span_y = abs(bottom_right.y - top_left.y)
+    return (bottom_right.x > top_left.x and bottom_right.y > top_left.y
+            and step_x > 0 and step_y > 0
+            and abs(span_x - span_y) <= min(step_x, step_y) / 2)
+
+
+def _rows_are_filled(top_left, step_x, step_y, grid, palette_box, palette):
+    """Paint the first two rows white, then ask whether every cell filled."""
+    say("step", t("check_rows"), gap=True)
+    selected = paint_alignment_rows(
+        top_left, step_x, step_y, grid,
+        palette_box=palette_box,
+        palette_colors=palette,
     )
-    if abs(step_x - step_y) <= min(step_x, step_y) / 2:
-        say("ok", t("squares_match"))
-    else:
-        say("warn", t("squares_unequal"))
-    if step_near_ideal(step_x, step_y, ideal):
-        say("ok", t("square_step_ideal_ok"))
-    else:
-        say("warn", t("square_step_ideal_off"))
+    if not selected:
+        say("warn", t("cannot_choose"))
+        ask(t("select_white"))
+        paint_alignment_rows(top_left, step_x, step_y, grid)
+    while True:
+        choice = ask(t("ask_rows_filled"))
+        if means_yes(choice):
+            return True
+        if means_no(choice):
+            say("hint", t("rows_mark_again"))
+            return False
+        say("warn", t("ask_rows_filled"))
 
 
 
@@ -224,16 +240,16 @@ def main():
         bottom_right = capture_position(t("hover_bottom_right"))
 
         step_x, step_y = compute_grid_steps(top_left, bottom_right, grid)
-        _report_measured_step(step_x, step_y, grid)
-        span_x = abs(bottom_right.x - top_left.x)
-        span_y = abs(bottom_right.y - top_left.y)
-        if (bottom_right.x > top_left.x and bottom_right.y > top_left.y
-                and step_x > 0 and step_y > 0
-                and abs(span_x - span_y) <= min(step_x, step_y) / 2):
-            say("ok", t("squares_match"))
+        _report_measured_step(step_x, step_y)
+        if not _squares_match(top_left, bottom_right, step_x, step_y):
+            say("warn", t("squares_unequal"))
+            say("hint", t("hint_mark_again"))
+            continue
+        say("ok", t("squares_match"))
+        if palette_box is None:
+            palette_box = locate_palette_box()
+        if _rows_are_filled(top_left, step_x, step_y, grid, palette_box, palette):
             break
-        say("warn", t("squares_unequal"))
-        say("hint", t("hint_mark_again"))
 
     if ask_paint_mode():
         if palette_box is None and palette:

@@ -65,10 +65,12 @@ _TEXT = {
         "hint_scale_best": "Set the canvas height scale to 110% for the best result.",
         "hover_top_left": "Hover the center of the top-left square.",
         "hover_bottom_right": "Hover the center of the bottom-right square.",
-        "square_step": "Each square is about {step_x:.1f} across and {step_y:.1f} down. Ideal at 110% height scale: {ideal:.1f} by {ideal:.1f}.",
+        "square_step": "Each square is about {step_x:.1f} across and {step_y:.1f} down.",
         "squares_match": "Square width and height match.",
-        "square_step_ideal_ok": "Measured size matches the ideal for this screen and canvas.",
-        "square_step_ideal_off": "Measured size does not match the ideal. Set the canvas height scale to 110%.",
+        "check_rows": "Painting the first two rows white to check the grid.",
+        "select_white": "Select white, #FFFFFF, in the game, then press Enter.",
+        "ask_rows_filled": "Did every square in the first two rows fill? Press Enter for yes, or N to mark the corners again.",
+        "rows_mark_again": "Mark the top-left and bottom-right squares again.",
         "squares_unequal": "The squares are not equal. Width and height must match, or some lines will be skipped.",
         "hint_mark_again": "Set the canvas height scale so the grid is square, then mark the two corners again.",
         "canvas_edge_missing": "The canvas edge was not visible. Hover the corner squares again.",
@@ -168,10 +170,12 @@ _TEXT = {
         "hint_scale_best": "Đặt tỷ lệ chiều cao khung vẽ thành 110% để kết quả đúng nhất.",
         "hover_top_left": "Đưa chuột vào giữa ô góc trên bên trái.",
         "hover_bottom_right": "Đưa chuột vào giữa ô góc dưới bên phải.",
-        "square_step": "Mỗi ô rộng khoảng {step_x:.1f} và cao khoảng {step_y:.1f}. Lý tưởng ở tỷ lệ chiều cao 110%: {ideal:.1f} x {ideal:.1f}.",
+        "square_step": "Mỗi ô rộng khoảng {step_x:.1f} và cao khoảng {step_y:.1f}.",
         "squares_match": "Chiều rộng và chiều cao của ô khớp nhau.",
-        "square_step_ideal_ok": "Kích thước đo được khớp lý tưởng cho cửa sổ và khung vẽ này.",
-        "square_step_ideal_off": "Kích thước đo được không khớp lý tưởng. Hãy đặt tỷ lệ chiều cao khung vẽ thành 110%.",
+        "check_rows": "Tô hai hàng đầu bằng màu trắng để kiểm tra lưới.",
+        "select_white": "Chọn màu trắng #FFFFFF trong game, rồi nhấn Enter.",
+        "ask_rows_filled": "Mọi ô ở hai hàng đầu đã được tô chưa? Nhấn Enter nếu rồi, hoặc gõ N để đánh dấu lại hai góc.",
+        "rows_mark_again": "Đánh dấu lại ô góc trên bên trái và ô góc dưới bên phải.",
         "squares_unequal": "Các ô không đều. Chiều rộng và chiều cao phải bằng nhau, nếu không một số dòng sẽ bị bỏ qua.",
         "hint_mark_again": "Chỉnh tỷ lệ chiều cao khung vẽ cho đến khi các ô vuông, rồi đánh dấu lại hai góc.",
         "canvas_edge_missing": "Không thấy mép khung vẽ. Hãy đưa chuột vào các ô góc lần nữa.",
@@ -284,6 +288,11 @@ def means_auto(choice):
 def means_manual_paint(choice):
     """True when this answer asks the person to click each color."""
     return fold(choice) in _MANUAL_PAINT
+
+
+def means_yes(choice):
+    """True for Enter, Y, yes, or có."""
+    return fold(choice) in {"", "y", "yes", "co"}
 
 
 def means_no(choice):

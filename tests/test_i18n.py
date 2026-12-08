@@ -13,6 +13,7 @@ from drawbot.i18n import (
     means_manual,
     means_manual_paint,
     means_no,
+    means_yes,
     means_remark,
     means_skip,
     set_language,
@@ -40,6 +41,9 @@ class LanguageTests(unittest.TestCase):
         self.assertEqual(t("choose_screen"), "Chọn kích thước cửa sổ game.")
 
     def test_answers_ignore_accents(self):
+        self.assertTrue(means_yes(""))
+        self.assertTrue(means_yes("Có"))
+        self.assertFalse(means_yes("N"))
         self.assertTrue(means_no("Không"))
         self.assertTrue(means_manual("thủ công"))
         self.assertTrue(means_auto("tự động"))
