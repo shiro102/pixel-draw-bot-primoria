@@ -244,9 +244,9 @@ It prints the step, for example how many screen pixels each square is across and
 
 Aim for the center of each square, not the corner of the canvas and not the line between squares. Those two points are the first and last cells of the grid you chose (16, 32, 64, or 128).
 
-When the width and height match, the bot selects white (`#FFFFFF`) and clicks every cell in the first two rows. It then asks whether every one of those cells filled.
+When the width and height match, the bot selects white (`#FFFFFF`) and clicks every cell in the first four rows. It then asks whether every one of those cells filled.
 
-- Press Enter if they did. The bot continues.
+- If they did, clear that white and press Enter. The bot continues.
 - Type `N` if any cell was missed. Mark the two corners again.
 
 #### 7. Automatic or manual color selection
@@ -584,9 +584,9 @@ Bot sẽ hiển thị khoảng cách giữa các ô theo chiều ngang và chi�
 
 Hãy đặt con trỏ đúng vào tâm ô, không đặt ở góc ngoài của khung vẽ hoặc trên đường kẻ phân cách các ô. Hai ô cần chọn chính là ô đầu tiên và ô cuối cùng của lưới có kích thước bạn đã chọn (16, 32, 64 hoặc 128).
 
-Khi chiều rộng và chiều cao khớp nhau, bot chọn màu trắng (`#FFFFFF`) và bấm toàn bộ ô ở hai hàng đầu. Sau đó bot hỏi mọi ô đó đã được tô chưa.
+Khi chiều rộng và chiều cao khớp nhau, bot chọn màu trắng (`#FFFFFF`) và bấm toàn bộ ô ở bốn hàng đầu. Sau đó bot hỏi mọi ô đó đã được tô chưa.
 
-- Nhấn Enter nếu đã tô đủ. Bot tiếp tục.
+- Nếu đã tô đủ, xóa màu trắng đó rồi nhấn Enter. Bot tiếp tục.
 - Gõ `N` nếu còn ô trống. Đánh dấu lại hai góc.
 
 #### 7. Chọn chế độ chọn màu tự động hoặc thủ công

@@ -73,7 +73,7 @@ def draw_pixels(groups, top_left, step_x, step_y, palette_box=None, palette_colo
 
 
 def paint_alignment_rows(top_left, step_x, step_y, grid, palette_box=None, palette_colors=None):
-    """Select white and click every cell in the first two rows.
+    """Select white and click every cell in the first four rows.
 
     Returns False when automatic color selection could not find white.
     The caller can then ask for white by hand and call this again with no palette.
@@ -88,7 +88,7 @@ def paint_alignment_rows(top_left, step_x, step_y, grid, palette_box=None, palet
             return False
         pg.click(swatch[0], swatch[1])
         time.sleep(SWATCH_CLICK_DELAY)
-    for y in (0, 1):
+    for y in range(4):
         for x in range(grid):
             if esc_pressed():
                 raise PaintingStopped

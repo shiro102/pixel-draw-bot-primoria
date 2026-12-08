@@ -108,7 +108,7 @@ def _squares_match(top_left, bottom_right, step_x, step_y):
 
 
 def _rows_are_filled(top_left, step_x, step_y, grid, palette_box, palette):
-    """Paint the first two rows white, then ask whether every cell filled."""
+    """Paint the first four rows white, then ask whether every cell filled."""
     say("step", t("check_rows"), gap=True)
     selected = paint_alignment_rows(
         top_left, step_x, step_y, grid,
