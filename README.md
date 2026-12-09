@@ -228,12 +228,12 @@ The console then reports how many colors and how many squares this run will clic
 
 #### 6. Mark the canvas
 
-The bot needs the center of two squares so it can measure the step between them.
+The bot needs the outer corners of the canvas so it can measure the step between cells.
 
 1. Set the canvas height scale to **110%** if you have not already.
-2. Hover the **center of the top-left square**.
+2. Hover the **outer top-left corner of the canvas**, where the grid meets the frame.
 3. Press Enter, then leave the mouse there. The bot counts down from 5 and reads the position.
-4. Hover the **center of the bottom-right square** and do the same.
+4. Hover the **outer bottom-right corner of the canvas**, where the last square meets the frame, and do the same.
 
    <img src="images/example/example-canvas-corner-selected.png" alt="Canvas height scale at 110%, with arrows marking that control and the bottom-right corner of the grid" width="700" height="400">
 
@@ -242,11 +242,11 @@ It prints the step, for example how many screen pixels each square is across and
 - The bot warns you and asks for both corners again.
 - Change the canvas height scale until the grid is square, then mark the corners again.
 
-Aim for the center of each square, not the corner of the canvas and not the line between squares. Those two points are the first and last cells of the grid you chose (16, 32, 64, or 128).
+Aim for those two outer corners of the grid, not the center of a square and not the outside of the yellow scroll bars. The span between them is the full canvas you chose (16, 32, 64, or 128 squares). Each click lands half a square in from the corner.
 
-When the width and height match, the bot selects white (`#FFFFFF`) and clicks every cell in the first four rows. It then asks whether every one of those cells filled.
+When the width and height match, the bot selects black (`#000000`) and clicks every cell in the first two rows and the first two columns. It then asks whether every one of those cells filled.
 
-- If they did, clear that white and press Enter. The bot continues.
+- If they did, clear that black and press Enter. The bot continues.
 - Type `N` if any cell was missed. Mark the two corners again.
 
 #### 7. Automatic or manual color selection
@@ -280,7 +280,7 @@ Colors are painted largest group first. For each color the console prints the he
 4. It stops that direction when a drag no longer moves the list.
 5. If the color was the other way, it drags back.
 6. It clicks the swatch. The first swatch is clicked twice, because the first click can also be the click that focuses the game.
-7. It clicks every square of that color, from the top-left cell you marked, using the measured step.
+7. It clicks every square of that color. The first click is half a square in from the top-left corner you marked, and each later square uses the measured step.
 
 **Manual mode**
 
@@ -307,9 +307,9 @@ If you stop in the middle, the squares already clicked stay painted. Start a new
 
 **The list does not scroll.** Click the color table once so the game is in front, then run that step again. The bot drags with the left button. Do not scroll the list with the wheel while it is working. The wheel zooms the picture.
 
-**Width and height do not match.** Set the canvas height scale to 110% and mark the two square centers again. Hover the center of the top-left cell and the center of the bottom-right cell.
+**Width and height do not match.** Set the canvas height scale to 110% and mark the two canvas corners again. Hover the outer top-left corner of the grid and the outer bottom-right corner.
 
-**Lines are skipped or the picture walks sideways.** The two corners were not on the true first and last squares, or the grid size does not match the canvas. Run again with the same canvas size you selected in the game.
+**Lines are skipped or the picture walks sideways.** The two corners were not on the true outer corners of the grid, or the grid size does not match the canvas. Run again with the same canvas size you selected in the game.
 
 **White showed up in the wrong place.** White outside the drawing is removed. White inside a closed outline is kept on purpose. If a white area is open to the edge of the picture, it is treated as background and will not be painted.
 
@@ -568,12 +568,12 @@ Tiếp đó, terminal sẽ thông báo tổng số màu và số ô cần tô tr
 
 #### 6. Xác định vị trí khung vẽ
 
-Bot cần xác định tọa độ tâm của hai ô ở hai góc đối diện để tính khoảng cách giữa các ô trên lưới.
+Bot cần hai góc ngoài của khung vẽ để tính khoảng cách giữa các ô.
 
 1. Chỉnh tỷ lệ chiều cao khung vẽ lên **110%** nếu bạn chưa thiết lập ở bước trước.
-2. Đưa con trỏ chuột vào **chính giữa ô ở góc trên bên trái** của lưới.
+2. Đưa con trỏ chuột vào **góc ngoài phía trên bên trái của khung vẽ**, nơi lưới gặp khung.
 3. Nhấn Enter rồi giữ con trỏ ở đúng vị trí đó. Bot sẽ đếm ngược 5 giây trước khi ghi nhận tọa độ chuột.
-4. Thực hiện tương tự với **ô ở góc dưới bên phải** của lưới.
+4. Thực hiện tương tự với **góc ngoài phía dưới bên phải của khung vẽ**, nơi ô cuối cùng gặp khung.
 
    <img src="images/example/example-canvas-corner-selected.png" alt="Tỷ lệ chiều cao khung vẽ được đặt ở mức 110%, với các mũi tên chỉ vị trí điều chỉnh và ô ở góc dưới bên phải của lưới" width="700" height="400">
 
@@ -582,11 +582,11 @@ Bot sẽ hiển thị khoảng cách giữa các ô theo chiều ngang và chi�
 - Bot sẽ hiển thị cảnh báo và yêu cầu bạn xác định lại vị trí của cả hai ô.
 - Điều chỉnh tỷ lệ chiều cao khung vẽ cho đến khi các ô trở thành hình vuông, sau đó xác định lại hai vị trí.
 
-Hãy đặt con trỏ đúng vào tâm ô, không đặt ở góc ngoài của khung vẽ hoặc trên đường kẻ phân cách các ô. Hai ô cần chọn chính là ô đầu tiên và ô cuối cùng của lưới có kích thước bạn đã chọn (16, 32, 64 hoặc 128).
+Hãy đặt con trỏ đúng vào hai góc ngoài của lưới, không đặt vào tâm một ô và không đặt ra ngoài thanh cuộn màu vàng. Khoảng cách giữa hai điểm là toàn bộ khung vẽ bạn đã chọn (16, 32, 64 hoặc 128 ô). Mỗi lần bấm nằm cách góc nửa ô.
 
-Khi chiều rộng và chiều cao khớp nhau, bot chọn màu trắng (`#FFFFFF`) và bấm toàn bộ ô ở bốn hàng đầu. Sau đó bot hỏi mọi ô đó đã được tô chưa.
+Khi chiều rộng và chiều cao khớp nhau, bot chọn màu đen (`#000000`) và bấm toàn bộ ô ở hai hàng đầu và hai cột đầu. Sau đó bot hỏi mọi ô đó đã được tô chưa.
 
-- Nếu đã tô đủ, xóa màu trắng đó rồi nhấn Enter. Bot tiếp tục.
+- Nếu đã tô đủ, xóa màu đen đó rồi nhấn Enter. Bot tiếp tục.
 - Gõ `N` nếu còn ô trống. Đánh dấu lại hai góc.
 
 #### 7. Chọn chế độ chọn màu tự động hoặc thủ công
@@ -620,7 +620,7 @@ Bot vẽ lần lượt theo từng nhóm màu, ưu tiên màu có nhiều ô c�
 4. Bot ngừng kéo theo hướng đó khi danh sách không còn di chuyển.
 5. Nếu màu cần tìm nằm ở hướng còn lại, bot sẽ kéo ngược lại.
 6. Bot nhấp vào ô màu cần chọn. Ô màu đầu tiên được nhấp hai lần vì lần nhấp đầu tiên có thể chỉ có tác dụng đưa cửa sổ game lên phía trước.
-7. Dựa vào tọa độ của ô trên cùng bên trái mà bạn đã xác định và khoảng cách giữa các ô đã đo được, bot lần lượt tô tất cả các ô cần dùng màu đó.
+7. Bot lần lượt tô tất cả các ô cần dùng màu đó. Lần bấm đầu tiên cách góc trên bên trái mà bạn đã đánh dấu nửa ô, và các ô sau dùng khoảng cách đã đo.
 
 **Chế độ thủ công**
 
@@ -647,9 +647,9 @@ Nếu dừng giữa chừng, những ô đã tô vẫn được giữ nguyên tr
 
 **Danh sách màu không cuộn được.** Nhấp vào bảng màu một lần để đưa cửa sổ game lên phía trước, sau đó thử lại bước đó. Bot cuộn danh sách bằng cách giữ và kéo chuột trái. Không sử dụng con lăn chuột khi bot đang hoạt động, vì thao tác này sẽ phóng to hoặc thu nhỏ hình vẽ.
 
-**Chiều rộng và chiều cao của ô không bằng nhau.** Chỉnh tỷ lệ chiều cao khung vẽ lên 110%, sau đó xác định lại tâm của ô ở góc trên bên trái và ô ở góc dưới bên phải.
+**Chiều rộng và chiều cao của ô không bằng nhau.** Chỉnh tỷ lệ chiều cao khung vẽ lên 110%, sau đó đánh dấu lại hai góc ngoài của khung vẽ. Đưa chuột vào góc ngoài phía trên bên trái và góc ngoài phía dưới bên phải của lưới.
 
-**Bot vẽ bỏ sót hàng hoặc hình bị lệch sang một bên.** Có thể bạn đã chọn sai vị trí của ô đầu tiên và ô cuối cùng, hoặc kích thước lưới đã chọn trong bot không trùng với khung vẽ trong game. Hãy chạy lại bot và chọn đúng kích thước khung vẽ đang sử dụng.
+**Bot vẽ bỏ sót hàng hoặc hình bị lệch sang một bên.** Có thể bạn đã chọn sai hai góc ngoài của lưới, hoặc kích thước lưới đã chọn trong bot không trùng với khung vẽ trong game. Hãy chạy lại bot và chọn đúng kích thước khung vẽ đang sử dụng.
 
 **Vùng màu trắng không hiển thị như mong muốn.** Các vùng màu trắng nằm ngoài hình vẽ sẽ được loại bỏ, còn các vùng màu trắng nằm trong đường viền kín sẽ được giữ lại. Nếu một vùng trắng nối liền với mép ngoài của ảnh, bot sẽ xem đó là phần nền và không tô màu.
 

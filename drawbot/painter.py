@@ -73,23 +73,30 @@ def draw_pixels(groups, top_left, step_x, step_y, palette_box=None, palette_colo
 
 
 def paint_alignment_rows(top_left, step_x, step_y, grid, palette_box=None, palette_colors=None):
-    """Select white and click every cell in the first four rows.
+    """Select black and click every cell in the first two rows and two columns.
 
-    Returns False when automatic color selection could not find white.
-    The caller can then ask for white by hand and call this again with no palette.
+    The corner where those rows and columns overlap is clicked once.
+    Returns False when automatic color selection could not find black.
+    The caller can then ask for black by hand and call this again with no palette.
     """
-    white = (255, 255, 255)
+    black = (0, 0, 0)
     if palette_box:
         center_x, center_y = palette_center(palette_box)
         pg.click(center_x, center_y)
         time.sleep(0.2)
-        swatch = reveal_swatch(palette_box, white, palette_colors)
+        swatch = reveal_swatch(palette_box, black, palette_colors)
         if not swatch:
             return False
         pg.click(swatch[0], swatch[1])
         time.sleep(SWATCH_CLICK_DELAY)
-    for y in range(4):
+    band = min(2, grid)
+    for y in range(band):
         for x in range(grid):
+            if esc_pressed():
+                raise PaintingStopped
+            pg.click(round(top_left.x + x * step_x), round(top_left.y + y * step_y))
+    for x in range(band):
+        for y in range(band, grid):
             if esc_pressed():
                 raise PaintingStopped
             pg.click(round(top_left.x + x * step_x), round(top_left.y + y * step_y))

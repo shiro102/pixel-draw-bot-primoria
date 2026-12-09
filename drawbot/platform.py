@@ -5,6 +5,7 @@ process DPI mode at import time, and screenshots must use that same space.
 """
 import ctypes
 import time
+from types import SimpleNamespace
 
 from drawbot.config import CLICK_DELAY, COUNTDOWN
 from drawbot.console import ask, say
@@ -41,10 +42,18 @@ def capture_position(message, countdown=COUNTDOWN):
     return pos
 
 
-def compute_grid_steps(top_left, bottom_right, grid):
-    step_x = (bottom_right.x - top_left.x) / (grid - 1)
-    step_y = (bottom_right.y - top_left.y) / (grid - 1)
-    return step_x, step_y
+def grid_from_canvas_corners(top_left, bottom_right, grid):
+    """Outer canvas corners to the center of cell (0, 0) and the cell step.
+
+    The span covers `grid` cells. Clicks stay half a cell in from each corner.
+    """
+    step_x = (bottom_right.x - top_left.x) / grid
+    step_y = (bottom_right.y - top_left.y) / grid
+    origin = SimpleNamespace(
+        x=top_left.x + step_x / 2,
+        y=top_left.y + step_y / 2,
+    )
+    return origin, step_x, step_y
 
 
 def virtual_screen_bounds():

@@ -18,7 +18,7 @@ from drawbot.i18n import choose_language, fold, means_auto, means_manual_paint, 
 from drawbot.image_prep import group_pixels_by_color, prepare_image, save_preview
 from drawbot.painter import PaintingStopped, draw_pixels, paint_alignment_rows, save_paint_audit
 from drawbot.palette import calibrate_palette, load_palette_colors, locate_palette_box
-from drawbot.platform import capture_position, compute_grid_steps
+from drawbot.platform import capture_position, grid_from_canvas_corners
 
 
 def ask_screen():
@@ -108,7 +108,7 @@ def _squares_match(top_left, bottom_right, step_x, step_y):
 
 
 def _rows_are_filled(top_left, step_x, step_y, grid, palette_box, palette):
-    """Paint the first four rows white, then ask whether every cell filled."""
+    """Paint the first two rows and two columns black, then ask whether every cell filled."""
     say("step", t("check_rows"), gap=True)
     selected = paint_alignment_rows(
         top_left, step_x, step_y, grid,
@@ -117,7 +117,7 @@ def _rows_are_filled(top_left, step_x, step_y, grid, palette_box, palette):
     )
     if not selected:
         say("warn", t("cannot_choose"))
-        ask(t("select_white"))
+        ask(t("select_black"))
         paint_alignment_rows(top_left, step_x, step_y, grid)
     while True:
         choice = ask(t("ask_rows_filled"))
@@ -236,12 +236,14 @@ def main():
     while True:
         say("step", t("mark_canvas"), gap=True)
         say("hint", t("hint_scale_best"))
-        top_left = capture_position(t("hover_top_left"))
-        bottom_right = capture_position(t("hover_bottom_right"))
+        corner_top_left = capture_position(t("hover_top_left"))
+        corner_bottom_right = capture_position(t("hover_bottom_right"))
 
-        step_x, step_y = compute_grid_steps(top_left, bottom_right, grid)
+        top_left, step_x, step_y = grid_from_canvas_corners(
+            corner_top_left, corner_bottom_right, grid,
+        )
         _report_measured_step(step_x, step_y)
-        if not _squares_match(top_left, bottom_right, step_x, step_y):
+        if not _squares_match(corner_top_left, corner_bottom_right, step_x, step_y):
             say("warn", t("squares_unequal"))
             say("hint", t("hint_mark_again"))
             continue
