@@ -66,6 +66,15 @@ class LanguageTests(unittest.TestCase):
         self.assertEqual(language(), "vi")
         self.assertEqual(t("language_set"), "Dùng tiếng Việt.")
 
+    def test_square_step_shows_three_decimal_places(self):
+        english = t("square_step", step_x=7.5, step_y=7.53125)
+        self.assertIn("7.500", english)
+        self.assertIn("7.531", english)
+        set_language("vi")
+        vietnamese = t("square_step", step_x=7.5, step_y=7.53125)
+        self.assertIn("7.500", vietnamese)
+        self.assertIn("7.531", vietnamese)
+
     def test_warning_line_stays_capital_in_vietnamese(self):
         set_language("vi")
         with patch("builtins.print") as printed:

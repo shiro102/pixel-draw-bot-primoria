@@ -18,6 +18,7 @@ from drawbot.i18n import choose_language, fold, means_auto, means_manual_paint, 
 from drawbot.image_prep import group_pixels_by_color, prepare_image, save_preview
 from drawbot.painter import PaintingStopped, draw_pixels, paint_alignment_rows, save_paint_audit
 from drawbot.palette import calibrate_palette, load_palette_colors, locate_palette_box
+from drawbot.overlay import hide_canvas_box, show_canvas_box
 from drawbot.platform import capture_position, grid_from_canvas_corners
 
 
@@ -105,6 +106,18 @@ def _squares_match(top_left, bottom_right, step_x, step_y):
     return (bottom_right.x > top_left.x and bottom_right.y > top_left.y
             and step_x > 0 and step_y > 0
             and abs(span_x - span_y) <= min(step_x, step_y) / 2)
+
+
+def _canvas_box_accepted():
+    """True when the red outline lines up with the canvas."""
+    while True:
+        choice = ask(t("ask_box_ok"))
+        if means_yes(choice):
+            return True
+        if means_no(choice):
+            say("hint", t("rows_mark_again"))
+            return False
+        say("warn", t("ask_box_ok"))
 
 
 def _rows_are_filled(top_left, step_x, step_y, grid, palette_box, palette):
@@ -236,18 +249,21 @@ def main():
     while True:
         say("step", t("mark_canvas"), gap=True)
         say("hint", t("hint_scale_best"))
-        corner_top_left = capture_position(t("hover_top_left"))
-        corner_bottom_right = capture_position(t("hover_bottom_right"))
+        corner_top_left = capture_position(t("hover_top_left"), keep_box=True)
+        corner_bottom_right = capture_position(t("hover_bottom_right"), keep_box=True)
 
         top_left, step_x, step_y = grid_from_canvas_corners(
             corner_top_left, corner_bottom_right, grid,
         )
+        show_canvas_box(corner_top_left, corner_bottom_right)
         _report_measured_step(step_x, step_y)
         if not _squares_match(corner_top_left, corner_bottom_right, step_x, step_y):
             say("warn", t("squares_unequal"))
             say("hint", t("hint_mark_again"))
             continue
         say("ok", t("squares_match"))
+        if not _canvas_box_accepted():
+            continue
         if palette_box is None:
             palette_box = locate_palette_box()
         if _rows_are_filled(top_left, step_x, step_y, grid, palette_box, palette):
@@ -257,6 +273,7 @@ def main():
         if palette_box is None and palette:
             palette_box = locate_palette_box()
         elif palette_box is None:
+            hide_canvas_box()
             say("warn", "No palette was loaded for this preview. Restart with a calibrated palette for automatic color selection.")
             return
         if palette_box is None:
@@ -267,6 +284,7 @@ def main():
 
     say("hint", t("hint_esc_stop"))
     ask(t("ask_start"))
+    hide_canvas_box()
     try:
         draw_pixels(
             groups,

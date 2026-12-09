@@ -31,8 +31,13 @@ pg.FAILSAFE = True
 pg.PAUSE = CLICK_DELAY
 
 
-def capture_position(message, countdown=COUNTDOWN):
+def capture_position(message, countdown=COUNTDOWN, keep_box=False):
     ask(t("capture_ask", message=message))
+    # Corner captures leave the red rectangle up so it stays visible while the
+    # two corners are marked again. Other captures clear it before the countdown.
+    if not keep_box:
+        from drawbot.overlay import hide_canvas_box
+        hide_canvas_box()
     for i in range(countdown, 0, -1):
         say("wait", t("reading_spot", i=i))
         time.sleep(1)

@@ -244,7 +244,7 @@ It prints the step, for example how many screen pixels each square is across and
 
 Aim for those two outer corners of the grid, not the center of a square and not the outside of the yellow scroll bars. The span between them is the full canvas you chose (16, 32, 64, or 128 squares). Each click lands half a square in from the corner.
 
-When the width and height match, the bot selects black (`#000000`) and clicks every cell in the first two rows and the first two columns. It then asks whether every one of those cells filled.
+When the width and height match, the red rectangle stays on the canvas. Press Enter if it lines up, or type `N` to mark the two corners again. After you accept it, the bot selects black (`#000000`) and clicks every cell in the first two rows and the first two columns. It then asks whether every one of those cells filled.
 
 - If they did, clear that black and press Enter. The bot continues.
 - Type `N` if any cell was missed. Mark the two corners again.
@@ -584,7 +584,7 @@ Bot sẽ hiển thị khoảng cách giữa các ô theo chiều ngang và chi�
 
 Hãy đặt con trỏ đúng vào hai góc ngoài của lưới, không đặt vào tâm một ô và không đặt ra ngoài thanh cuộn màu vàng. Khoảng cách giữa hai điểm là toàn bộ khung vẽ bạn đã chọn (16, 32, 64 hoặc 128 ô). Mỗi lần bấm nằm cách góc nửa ô.
 
-Khi chiều rộng và chiều cao khớp nhau, bot chọn màu đen (`#000000`) và bấm toàn bộ ô ở hai hàng đầu và hai cột đầu. Sau đó bot hỏi mọi ô đó đã được tô chưa.
+Khi chiều rộng và chiều cao khớp nhau, hình chữ nhật đỏ vẫn hiện trên khung vẽ. Nhấn Enter nếu nó khớp, hoặc gõ `N` để đánh dấu lại hai góc. Sau khi bạn chấp nhận, bot chọn màu đen (`#000000`) và bấm toàn bộ ô ở hai hàng đầu và hai cột đầu. Sau đó bot hỏi mọi ô đó đã được tô chưa.
 
 - Nếu đã tô đủ, xóa màu đen đó rồi nhấn Enter. Bot tiếp tục.
 - Gõ `N` nếu còn ô trống. Đánh dấu lại hai góc.

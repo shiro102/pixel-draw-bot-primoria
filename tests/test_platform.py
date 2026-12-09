@@ -1,8 +1,9 @@
 """Outer canvas corners become the cell step and the first cell center."""
 import unittest
 from types import SimpleNamespace
+from unittest.mock import patch
 
-from drawbot.platform import grid_from_canvas_corners
+from drawbot.platform import capture_position, grid_from_canvas_corners
 
 
 class GridFromCanvasCornersTests(unittest.TestCase):
@@ -17,3 +18,20 @@ class GridFromCanvasCornersTests(unittest.TestCase):
         self.assertEqual((origin.x, origin.y), (5, 5))
         self.assertEqual(origin.x + 31 * step_x, 315)
         self.assertEqual(origin.y + 31 * step_y, 315)
+
+
+class CapturePositionTests(unittest.TestCase):
+    def _capture(self, keep_box):
+        with patch("drawbot.platform.ask", return_value=""), \
+             patch("drawbot.platform.say"), \
+             patch("drawbot.platform.time.sleep"), \
+             patch("drawbot.platform.pg.position", return_value=SimpleNamespace(x=1, y=2)), \
+             patch("drawbot.overlay.hide_canvas_box") as hide:
+            capture_position("hover", countdown=1, keep_box=keep_box)
+        return hide
+
+    def test_remarking_corners_keeps_the_red_rectangle(self):
+        self._capture(keep_box=True).assert_not_called()
+
+    def test_other_captures_clear_the_red_rectangle(self):
+        self._capture(keep_box=False).assert_called_once()
