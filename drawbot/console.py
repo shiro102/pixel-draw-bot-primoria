@@ -1,5 +1,6 @@
 """Colored tags for each line of a run. No extra install."""
 import ctypes
+import re
 import sys
 
 from drawbot.i18n import label
@@ -52,6 +53,21 @@ def _paint(kind, text, rgb=None):
     return f"{painted_tag} {text}"
 
 
+_KEY_WORDS = re.compile(r"(?<!\w)(Enter|N)(?!\w)")
+
+
+def _highlight_keys(text):
+    """Color the word Enter green and the letter N red in a prompt."""
+    if not _ANSI:
+        return text
+
+    def paint(match):
+        code = "32" if match.group(1) == "Enter" else "31"
+        return f"\033[{code}m{match.group(1)}\033[0m"
+
+    return _KEY_WORDS.sub(paint, text)
+
+
 def say(kind, text, *, gap=False, rgb=None, rule=None):
     """Print text with a tag. A blank line comes before a new stage, a warning, or a problem.
 
@@ -68,6 +84,8 @@ def say(kind, text, *, gap=False, rgb=None, rule=None):
     elif gap or kind in ("warn", "problem"):
         print()
     for line in str(text).splitlines() or [""]:
+        if kind == "ask":
+            line = _highlight_keys(line)
         print(_paint(kind, line, rgb=rgb))
 
 
