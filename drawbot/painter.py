@@ -18,6 +18,23 @@ class PaintingStopped(Exception):
     """Raised when the user presses Escape during painting."""
 
 
+def colors_in_paint_order(groups, palette_colors):
+    """Return (color, pixels) pairs from the top of the picker list downward.
+
+    A smaller palette index is painted first. The first copy of a repeated
+    palette color supplies that index. Colors missing from the list follow
+    the listed ones and keep their relative order from groups. A missing or
+    empty palette keeps the groups order. Sorting is stable.
+    """
+    palette = list(palette_colors or ())
+    order = {}
+    for index, color in enumerate(palette):
+        order.setdefault(tuple(color), index)
+    # One past the last listed slot, so an unlisted color stays after every listed one.
+    missing = len(palette)
+    return sorted(groups.items(), key=lambda item: order.get(tuple(item[0]), missing))
+
+
 def draw_pixels(groups, top_left, step_x, step_y, palette_box=None, palette_colors=None):
     if not math.isfinite(step_x) or not math.isfinite(step_y) or min(step_x, step_y) <= 0:
         raise ValueError("Invalid canvas step")
@@ -25,8 +42,7 @@ def draw_pixels(groups, top_left, step_x, step_y, palette_box=None, palette_colo
         return
     if palette_box and (not palette_colors or not set(groups).issubset(set(map(tuple, palette_colors)))):
         raise PaintingStopped("Painting colors do not match the loaded palette.")
-    # Sort colors by number of pixels, largest first
-    sorted_groups = sorted(groups.items(), key=lambda item: len(item[1]), reverse=True)
+    sorted_groups = colors_in_paint_order(groups, palette_colors)
     first_swatch = True
     if palette_box:
         # The console has focus after Enter. Click the picker so the drag hits the game.

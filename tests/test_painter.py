@@ -3,10 +3,10 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from drawbot.painter import draw_pixels, paint_alignment_rows
+from drawbot.painter import colors_in_paint_order, draw_pixels, paint_alignment_rows
 
 
-def _draw(groups, reveal):
+def _draw(groups, reveal, palette_colors=None):
     clicks = []
     top_left = SimpleNamespace(x=100, y=200)
     with patch("drawbot.painter.reveal_swatch", side_effect=reveal), \
@@ -21,19 +21,20 @@ def _draw(groups, reveal):
             step_x=10,
             step_y=10,
             palette_box=(0, 0, 100, 100),
-            palette_colors=list(groups),
+            palette_colors=list(groups) if palette_colors is None else palette_colors,
         )
     return clicks
 
 
 class DrawPixelsFirstSwatchTests(unittest.TestCase):
     def test_manual_first_color_does_not_double_click_a_later_swatch(self):
-        # More pixels sorts first. That color has no swatch, so the user picks it.
+        # Blue is first in the picker, so it is painted first even with fewer squares.
+        # It has no swatch, so the user picks it. The later swatch is clicked once.
         blue = (0, 0, 255)
         red = (255, 0, 0)
         groups = {
-            red: [(0, 0)],
-            blue: [(1, 0), (2, 0)],
+            red: [(0, 0), (1, 0)],
+            blue: [(2, 0)],
         }
 
         def reveal(_box, color, _palette_colors):
@@ -41,7 +42,7 @@ class DrawPixelsFirstSwatchTests(unittest.TestCase):
                 return None
             return (50, 60)
 
-        clicks = _draw(groups, reveal)
+        clicks = _draw(groups, reveal, palette_colors=[blue, red])
         swatch_clicks = [click for click in clicks if click == (50, 60)]
         self.assertEqual(swatch_clicks, [(50, 60)])
 
@@ -49,8 +50,8 @@ class DrawPixelsFirstSwatchTests(unittest.TestCase):
         blue = (0, 0, 255)
         red = (255, 0, 0)
         groups = {
-            red: [(0, 0)],
-            blue: [(1, 0), (2, 0)],
+            red: [(0, 0), (1, 0), (2, 0)],
+            blue: [(3, 0)],
         }
 
         def reveal(_box, color, _palette_colors):
@@ -58,9 +59,79 @@ class DrawPixelsFirstSwatchTests(unittest.TestCase):
                 return (50, 60)
             return (70, 80)
 
-        clicks = _draw(groups, reveal)
+        clicks = _draw(groups, reveal, palette_colors=[blue, red])
         self.assertEqual(clicks.count((50, 60)), 2)
         self.assertEqual(clicks.count((70, 80)), 1)
+
+
+class PaintOrderTests(unittest.TestCase):
+    def test_earlier_palette_color_is_painted_before_a_larger_later_color(self):
+        red = (255, 0, 0)
+        blue = (0, 0, 255)
+        groups = {
+            blue: [(0, 0), (1, 0), (2, 0)],
+            red: [(3, 0)],
+        }
+        ordered = colors_in_paint_order(groups, [red, blue])
+        self.assertEqual([color for color, _pixels in ordered], [red, blue])
+        self.assertEqual(dict(ordered)[red], [(3, 0)])
+        self.assertEqual(dict(ordered)[blue], [(0, 0), (1, 0), (2, 0)])
+
+    def test_unlisted_colors_follow_listed_colors_in_groups_order(self):
+        red = (255, 0, 0)
+        blue = (0, 0, 255)
+        green = (0, 255, 0)
+        pink = (255, 0, 255)
+        groups = {
+            green: [(0, 0)],
+            pink: [(1, 0)],
+            blue: [(2, 0), (3, 0)],
+            red: [(4, 0)],
+        }
+        ordered = colors_in_paint_order(groups, [red, blue])
+        self.assertEqual(
+            [color for color, _pixels in ordered],
+            [red, blue, green, pink],
+        )
+
+    def test_missing_palette_keeps_groups_order(self):
+        red = (255, 0, 0)
+        blue = (0, 0, 255)
+        groups = {
+            red: [(0, 0)],
+            blue: [(1, 0), (2, 0)],
+        }
+        self.assertEqual(
+            [color for color, _pixels in colors_in_paint_order(groups, None)],
+            [red, blue],
+        )
+        self.assertEqual(
+            [color for color, _pixels in colors_in_paint_order(groups, [])],
+            [red, blue],
+        )
+
+    def test_draw_pixels_paints_picker_order_without_a_palette_box(self):
+        red = (255, 0, 0)
+        blue = (0, 0, 255)
+        groups = {
+            blue: [(0, 0), (1, 0)],
+            red: [(2, 0)],
+        }
+        clicks = []
+        top_left = SimpleNamespace(x=100, y=200)
+        with patch("drawbot.painter.pg.click", side_effect=lambda x, y, **kw: clicks.append((x, y))), \
+             patch("drawbot.painter.time.sleep"), \
+             patch("drawbot.painter.ask", return_value=""), \
+             patch("drawbot.painter.say"):
+            draw_pixels(
+                groups,
+                top_left,
+                step_x=10,
+                step_y=10,
+                palette_box=None,
+                palette_colors=[red, blue],
+            )
+        self.assertEqual(clicks, [(120, 200), (100, 200), (110, 200)])
 
 
 class PaintAlignmentRowsTests(unittest.TestCase):
