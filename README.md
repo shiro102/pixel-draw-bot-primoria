@@ -224,7 +224,7 @@ What the preparation does:
 
 `images/preview/preview.png` is the grid scaled up 20 times, on a light gray background, so painted white is still visible. Empty space around the drawing is not painted. Compare this file with what you expect before you mark the canvas. If it looks wrong, close the bot, fix `images/drawing.png` or the CSV, and run again.
 
-The console then reports how many colors and how many squares this run will click. Colors are painted **largest group first**.
+The console then reports how many colors and how many squares this run will click. Colors are painted **from the top of the saved picker list to the bottom**, so each color family is finished before the next.
 
 #### 6. Mark the canvas
 
@@ -270,7 +270,7 @@ Stay out of the way after that. The bot moves the mouse for the rest of the run.
 
 ### How painting works
 
-Colors are painted largest group first. For each color the console prints the hex code in that color, then how many squares use it.
+Colors are painted from the top of the saved picker list to the bottom, so each color family is finished before the next. For each color the console prints the hex code in that color, then how many squares use it.
 
 **Automatic mode**
 
@@ -564,7 +564,7 @@ Trong quá trình xử lý, bot sẽ:
 
 Tệp `images/preview/preview.png` là ảnh xem trước của lưới được phóng to gấp 20 lần trên nền xám nhạt, giúp bạn dễ dàng phân biệt những ô được tô màu trắng với phần để trống. Bot sẽ không tô các vùng trống xung quanh hình. Hãy kiểm tra ảnh xem trước trước khi xác định vị trí khung vẽ. Nếu kết quả chưa đúng như mong muốn, hãy dừng bot, chỉnh lại `images/drawing.png` hoặc tệp CSV rồi chạy lại.
 
-Tiếp đó, terminal sẽ thông báo tổng số màu và số ô cần tô trong lần vẽ này. Bot sẽ **ưu tiên vẽ màu có nhiều ô nhất trước**.
+Tiếp đó, terminal sẽ thông báo tổng số màu và số ô cần tô trong lần vẽ này. Bot tô **từ đầu danh sách màu đã lưu xuống cuối**, nên xong một nhóm màu trước khi sang nhóm tiếp theo.
 
 #### 6. Xác định vị trí khung vẽ
 
@@ -610,7 +610,7 @@ Từ thời điểm này, hãy để bot tự điều khiển chuột cho đến
 
 ### Bot hoạt động như thế nào?
 
-Bot vẽ lần lượt theo từng nhóm màu, ưu tiên màu có nhiều ô cần tô nhất. Với mỗi màu, terminal sẽ hiển thị mã HEX bằng chính màu tương ứng, kèm theo số lượng ô cần tô.
+Bot tô từ đầu danh sách màu đã lưu xuống cuối, nên xong một nhóm màu trước khi sang nhóm tiếp theo. Với mỗi màu, terminal sẽ hiển thị mã HEX bằng chính màu tương ứng, kèm theo số lượng ô cần tô.
 
 **Chế độ tự động**
 
