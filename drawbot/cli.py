@@ -1,4 +1,17 @@
 """Prompts and the run order: palette, image, canvas corners, then paint."""
+from pathlib import Path
+
+from PIL import Image
+
+from drawbot.canvas_save import (
+    CanvasSaveError,
+    DRAWPIXEL_DIR,
+    latest_save,
+    render_injection,
+    resolve_drawpixel_dir,
+    commit_save,
+    write_preview,
+)
 from drawbot.config import (
     DEFAULT_IMAGE_MODE,
     DEFAULT_GRID,
@@ -186,24 +199,99 @@ def prepare_mode_previews(grid, palette):
     return prepared
 
 
+def parse_image_mode(choice):
+    """Return oklab, adaptive, rgb, or inject. Unknown answers return None."""
+    choice = fold(choice)
+    if not choice:
+        return DEFAULT_IMAGE_MODE
+    if choice in ("1", "oklab"):
+        return "oklab"
+    if choice in ("2", "adaptive", "adaptive diffusion"):
+        return "adaptive"
+    if choice in ("3", "rgb", "enhanced rgb", "rgb enhanced"):
+        return "rgb"
+    if choice in ("4", "inject"):
+        return "inject"
+    return None
+
+
 def ask_image_mode():
-    """Choose direct OKLab, adaptive diffusion, or Enhanced RGB."""
+    """Choose direct OKLab, adaptive diffusion, Enhanced RGB, or save inject."""
     say("step", t("choose_image_mode"), gap=True)
     say("hint", t("previews_ready", path=f"{PREVIEW_DIR}/"))
     say("hint", t("image_mode_oklab", path=mode_preview_path("oklab")))
     say("hint", t("image_mode_adaptive", path=mode_preview_path("adaptive")))
     say("hint", t("image_mode_rgb", path=mode_preview_path("rgb")))
+    say("hint", t("image_mode_inject"))
     while True:
-        choice = fold(ask(t("ask_image_mode", default=DEFAULT_IMAGE_MODE)))
-        if not choice:
-            return DEFAULT_IMAGE_MODE
-        if choice in ("1", "oklab"):
-            return "oklab"
-        if choice in ("2", "adaptive", "adaptive diffusion"):
-            return "adaptive"
-        if choice in ("3", "rgb", "enhanced rgb", "rgb enhanced"):
-            return "rgb"
+        mode = parse_image_mode(ask(t("ask_image_mode", default=DEFAULT_IMAGE_MODE)))
+        if mode:
+            return mode
         say("warn", t("warn_image_mode"))
+
+
+def ask_drawpixel_dir():
+    """Ask for the DrawPixel folder until a real one is typed. Enter uses the default."""
+    say("step", t("inject_step_folder"), gap=True)
+    say("hint", t("inject_folder_hint", path=DRAWPIXEL_DIR))
+    while True:
+        answer = ask(t("ask_inject_dir", default=DRAWPIXEL_DIR))
+        folder = resolve_drawpixel_dir(answer or DRAWPIXEL_DIR)
+        if folder:
+            return folder
+        say("warn", t("inject_no_folder", path=answer or DRAWPIXEL_DIR))
+
+
+def run_inject(grid):
+    """Write images/drawing.png into the newest drawing of this grid size."""
+    say("step", t("inject_overview"), gap=True)
+    for key in ("inject_s1", "inject_s2", "inject_s3", "inject_s4", "inject_s5"):
+        say("hint", t(key))
+
+    folder = ask_drawpixel_dir()
+    image_path = Path(IMAGE_PATH)
+    if not image_path.is_file():
+        say("warn", t("inject_missing_image", path=IMAGE_PATH))
+        return
+    latest = latest_save(folder, grid)
+    if latest is None:
+        say("warn", t("inject_none", grid=grid, path=str(folder)))
+        return
+    save_path = latest[0]
+    say("ok", t("inject_latest", name=save_path.name, path=str(folder)), gap=True)
+
+    preview = Path(PREVIEW_DIR) / "preview_inject.png"
+    try:
+        image = Image.open(image_path)
+        image.load()
+        info, level0, chain = render_injection(save_path, image, flip=True)
+        write_preview(level0, info.width, preview, flip=True)
+    except (CanvasSaveError, OSError) as exc:
+        say("problem", t("inject_bad_file", reason=exc))
+        return
+
+    say("ok", t("inject_preview", path=preview))
+    if means_no(ask(t("ask_inject_confirm"))):
+        say("ok", t("inject_cancelled"))
+        return
+    if means_no(ask(t("ask_inject_flip"))):
+        try:
+            info, level0, chain = render_injection(save_path, image, flip=False)
+            write_preview(level0, info.width, preview, flip=False)
+        except (CanvasSaveError, OSError) as exc:
+            say("problem", t("inject_bad_file", reason=exc))
+            return
+        say("ok", t("inject_preview", path=preview))
+    try:
+        backup = commit_save(save_path, chain)
+    except (CanvasSaveError, OSError) as exc:
+        say("problem", t("inject_bad_file", reason=exc))
+        return
+    say("ok", t("inject_written", path=save_path.name, backup=backup.name), gap=True)
+    say("step", t("inject_now"), gap=True)
+    for key in ("inject_s3", "inject_s4", "inject_s5"):
+        say("hint", t(key))
+    say("hint", t("inject_local_note"))
 
 
 def main():
@@ -232,7 +320,15 @@ def main():
 
     prepared = prepare_mode_previews(grid, palette)
     mode = ask_image_mode()
-    say("ok", t("using_image_mode", mode={"oklab": "OKLab", "adaptive": "Adaptive Diffusion", "rgb": "Enhanced RGB"}[mode]))
+    say("ok", t("using_image_mode", mode={
+        "oklab": "OKLab",
+        "adaptive": "Adaptive Diffusion",
+        "rgb": "Enhanced RGB",
+        "inject": t("inject_mode_name"),
+    }[mode]))
+    if mode == "inject":
+        run_inject(grid)
+        return
     quantized_rgb, alpha_mask = prepared[mode]
     save_preview(quantized_rgb, alpha_mask, output_path=PREVIEW_PATH, scale=20, skip_background=SKIP_BACKGROUND)
 

@@ -113,6 +113,7 @@ Pictures live in the `images` folder. The color list stays in the project folder
 | --- | --- |
 | `images/drawing.png` | The picture to paint. Replace this file with your own art. |
 | `images/preview/preview.png` | A large copy of the grid the bot will paint. Written every run. |
+| `images/preview/preview_inject.png` | The picture choice 4 will write into the game file. Empty cells are transparent. |
 | `images/palette/palette_preview.png` | A check image from a color scan, with a magenta dot on each swatch. |
 | `images/palette/palette_capture_debug.png` | The last failed color-table grab. Magenta dots mark swatches the bot did find. |
 | `palette_colors.csv` | The 250 picker colors, saved so later runs skip the scan. |
@@ -224,7 +225,25 @@ What the preparation does:
 
 `images/preview/preview.png` is the grid scaled up 20 times, on a light gray background, so painted white is still visible. Empty space around the drawing is not painted. Compare this file with what you expect before you mark the canvas. If it looks wrong, close the bot, fix `images/drawing.png` or the CSV, and run again.
 
-The console then reports how many colors and how many squares this run will click. Colors are painted **from the top of the saved picker list to the bottom**, so each color family is finished before the next.
+The bot then asks which mode to use.
+
+1. OKLab.
+2. Adaptive Diffusion.
+3. Enhanced RGB.
+
+Those three paint by clicking, after you mark the canvas. Their previews are `images/preview/preview_oklab.png`, `preview_adaptive.png`, and `preview_rgb.png`.
+
+4. Inject into the game save. No clicking and no canvas marking. It uses `images/drawing.png` and the canvas size you chose. Start a drawing of that size in the game first, so a save file exists. The steps:
+
+   1. Type the path to the Primoria `AppData\DrawPixel` folder, for example `D:\Games\Primoria\AppData\DrawPixel`. The `AppData` or `Primoria` folder also works. Press Enter to use `D:\Games\Primoria\AppData\DrawPixel`.
+   2. The bot picks the **newest** drawing in that folder with the matching size and writes `images/preview/preview_inject.png`, with empty cells transparent. Press Enter to write the picture into that drawing, or `N` to leave the file alone. The next question keeps the top of the picture on top. Type `N` if it would come out upside down.
+   3. In the game, **close the canvas without saving**. This keeps a temporary save.
+   4. **Open the same canvas again** and check that the picture is there.
+   5. **Press save.** The game sends the picture to the server and removes the local file.
+
+   The picture is fitted and centered. Its own colors are written, not the hex-table colors. Transparent pixels stay empty. The original file is copied first to the same name with `.bak` added. An earlier backup is never replaced, so a second run writes `.bak1`. The bot then stops. If the canvas was already open when you injected, the game keeps its own copy and can write it over the file, so always close the canvas and open it again.
+
+For choices 1 to 3, the console then reports how many colors and how many squares this run will click. Colors are painted **from the top of the saved picker list to the bottom**, so each color family is finished before the next.
 
 #### 6. Mark the canvas
 
@@ -338,6 +357,7 @@ A 128×128 canvas with many colors takes a long time. Count the squares printed 
 | `drawbot/cli.py` | Asks the questions and calls the other steps in order. |
 | `drawbot/i18n.py` | English and Vietnamese text, and the language chosen at the start. |
 | `drawbot/image_prep.py` | Crops the picture, removes outside white, resizes it onto the grid, maps colors, and writes `images/preview/preview.png`. |
+| `drawbot/canvas_save.py` | Reads a DrawPixel save and writes a picture into it when you choose mode 4. |
 | `drawbot/palette.py` | Loads or scans the picker, drags the hex list, and finds the swatch to click. |
 | `drawbot/swatches.py` | Finds the hexes in a screenshot of the picker. |
 | `drawbot/painter.py` | Clicks each swatch, then clicks every square of that color. |
@@ -453,6 +473,7 @@ Các tệp ảnh được lưu trong thư mục `images`, còn danh sách màu �
 | --- | --- |
 | `images/drawing.png` | Ảnh gốc cần vẽ. Thay tệp này bằng ảnh của bạn. |
 | `images/preview/preview.png` | Ảnh xem trước được phóng to để bạn kiểm tra hình mà bot sẽ vẽ. Tệp được tạo lại mỗi lần chạy. |
+| `images/preview/preview_inject.png` | Hình mà lựa chọn 4 sẽ ghi vào tệp của game. Ô trống là trong suốt. |
 | `images/palette/palette_preview.png` | Ảnh dùng để kiểm tra kết quả quét bảng màu. Mỗi ô màu được đánh dấu bằng một chấm hồng tím (magenta). |
 | `images/palette/palette_capture_debug.png` | Lần chụp bảng màu gần nhất bị lỗi. Chấm magenta là các ô màu bot đã nhận ra. |
 | `palette_colors.csv` | Danh sách 250 màu trong game, được lưu lại để bot không phải quét bảng màu ở những lần chạy sau. |
@@ -564,7 +585,25 @@ Trong quá trình xử lý, bot sẽ:
 
 Tệp `images/preview/preview.png` là ảnh xem trước của lưới được phóng to gấp 20 lần trên nền xám nhạt, giúp bạn dễ dàng phân biệt những ô được tô màu trắng với phần để trống. Bot sẽ không tô các vùng trống xung quanh hình. Hãy kiểm tra ảnh xem trước trước khi xác định vị trí khung vẽ. Nếu kết quả chưa đúng như mong muốn, hãy dừng bot, chỉnh lại `images/drawing.png` hoặc tệp CSV rồi chạy lại.
 
-Tiếp đó, terminal sẽ thông báo tổng số màu và số ô cần tô trong lần vẽ này. Bot tô **từ đầu danh sách màu đã lưu xuống cuối**, nên xong một nhóm màu trước khi sang nhóm tiếp theo.
+Sau đó, bot hỏi bạn muốn dùng chế độ nào.
+
+1. OKLab.
+2. Adaptive Diffusion.
+3. RGB tăng cường.
+
+Ba chế độ này vẽ bằng cách bấm chuột, sau khi bạn xác định vị trí khung vẽ. Ảnh xem trước của chúng là `images/preview/preview_oklab.png`, `preview_adaptive.png` và `preview_rgb.png`.
+
+4. Ghi vào tệp vẽ của game. Không bấm chuột và không đánh dấu khung vẽ. Bot dùng `images/drawing.png` và kích thước khung vẽ bạn đã chọn. Hãy bắt đầu một bản vẽ cỡ đó trong game trước, để có tệp lưu. Các bước:
+
+   1. Nhập đường dẫn tới thư mục `AppData\DrawPixel` của Primoria, ví dụ `D:\Games\Primoria\AppData\DrawPixel`. Có thể nhập thư mục `AppData` hoặc `Primoria`. Nhấn Enter để dùng `D:\Games\Primoria\AppData\DrawPixel`.
+   2. Bot chọn bản vẽ **mới nhất** trong thư mục đó có đúng kích thước và ghi `images/preview/preview_inject.png`, các ô trống là trong suốt. Nhấn Enter để ghi hình vào bản vẽ, hoặc `N` để giữ nguyên tệp. Câu hỏi tiếp theo giữ phía trên của hình ở phía trên. Gõ `N` nếu hình sẽ bị lật ngược.
+   3. Trong game, **đóng khung vẽ mà không lưu**. Việc này giữ một bản lưu tạm.
+   4. **Mở lại đúng khung vẽ đó** và kiểm tra hình đã hiện chưa.
+   5. **Nhấn lưu.** Game gửi hình lên máy chủ và xóa tệp trên máy.
+
+   Hình được căn giữa, giữ nguyên tỷ lệ. Bot ghi đúng màu của hình, không dùng màu trong bảng lục giác. Ô trong suốt vẫn để trống. Tệp gốc được sao chép trước thành cùng tên và thêm `.bak`. Bản sao lưu cũ không bao giờ bị ghi đè, nên lần chạy thứ hai ghi `.bak1`. Sau đó bot dừng lại. Nếu khung vẽ đang mở sẵn khi bạn ghi, game giữ bản của nó và có thể ghi đè lên tệp, nên hãy luôn đóng khung vẽ rồi mở lại.
+
+Với lựa chọn 1 đến 3, terminal sẽ thông báo tổng số màu và số ô cần tô trong lần vẽ này. Bot tô **từ đầu danh sách màu đã lưu xuống cuối**, nên xong một nhóm màu trước khi sang nhóm tiếp theo.
 
 #### 6. Xác định vị trí khung vẽ
 
@@ -678,6 +717,7 @@ Tệp `drawbot/cli.py` điều phối toàn bộ quy trình theo thứ tự: ch�
 | `drawbot/cli.py` | Hiển thị các câu hỏi và điều phối từng bước theo đúng thứ tự. |
 | `drawbot/i18n.py` | Quản lý nội dung tiếng Anh, tiếng Việt và ngôn ngữ được chọn khi khởi động. |
 | `drawbot/image_prep.py` | Cắt ảnh, loại bỏ nền trắng bên ngoài, điều chỉnh kích thước ảnh cho vừa với lưới, ánh xạ màu và tạo `images/preview/preview.png`. |
+| `drawbot/canvas_save.py` | Đọc một tệp DrawPixel và ghi hình vào tệp đó khi bạn chọn chế độ 4. |
 | `drawbot/palette.py` | Tải hoặc quét bảng màu, cuộn danh sách và tìm ô màu cần chọn. |
 | `drawbot/swatches.py` | Nhận diện các ô màu lục giác trong ảnh chụp bảng màu. |
 | `drawbot/painter.py` | Chọn từng màu và điều khiển chuột để tô các ô tương ứng trên khung vẽ. |
