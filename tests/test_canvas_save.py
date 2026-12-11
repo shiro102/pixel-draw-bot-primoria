@@ -223,6 +223,19 @@ class ImageModeTests(unittest.TestCase):
         self.assertEqual(parse_image_mode(""), "oklab")
         self.assertIsNone(parse_image_mode("5"))
 
+    def test_four_point_five_selects_smooth_inject(self):
+        self.assertEqual(parse_image_mode("4.5"), "inject45")
+
+    def test_smooth_fit_blends_edges_and_fills_the_canvas(self):
+        from drawbot.canvas_save import fit_image
+        wide = Image.new("RGBA", (32, 16), (0, 0, 0, 255))
+        wide.paste((255, 255, 255, 255), (16, 0, 32, 16))
+        out = fit_image(wide, 8, flip=False, smooth=True)
+        self.assertEqual(len(out), 8 * 8 * 4)
+        self.assertTrue(all(out[i] == 255 for i in range(3, len(out), 4)))
+        row = [out[x * 4] for x in range(8)]
+        self.assertTrue(any(0 < value < 255 for value in row))
+
     def test_prompt_returns_inject(self):
         with patch("drawbot.cli.ask", return_value="4"), patch("drawbot.cli.say"):
             self.assertEqual(ask_image_mode(), "inject")

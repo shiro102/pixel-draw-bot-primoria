@@ -7,7 +7,7 @@ replaces that chain and leaves the rest of the file alone.
 import struct
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 
 CLASS_NAME = "Durango.UI.DrawPixelGroup+AutoSaveData"
@@ -83,16 +83,25 @@ def build_mip_chain(level0, size):
     return b"".join(parts)
 
 
-def fit_image(image, size, *, flip=True):
+def fit_image(image, size, *, flip=True, smooth=False):
     """Fit `image` on a square canvas. Transparent pixels stay empty.
 
     `flip` stores row 0 at the bottom, which is Unity's first row, so the
     top of the picture stays on top of the canvas.
+
+    `smooth` (mode 4.5) follows inject_drawpixel.py: honor the photo's
+    rotation, center-crop to a square, and shrink with Lanczos so edges
+    blend instead of staircasing.
     """
-    source = image.convert("RGBA")
-    if source.width == size and source.height == size:
-        fitted = source.copy()
+    if smooth:
+        source = ImageOps.exif_transpose(image).convert("RGBA")
+        fitted = ImageOps.fit(
+            source, (size, size), Image.LANCZOS, centering=(0.5, 0.5)
+        )
+    elif image.width == size and image.height == size:
+        fitted = image.convert("RGBA")
     else:
+        source = image.convert("RGBA")
         scale = min(size / source.width, size / source.height)
         width = min(size, max(1, int(round(source.width * scale))))
         height = min(size, max(1, int(round(source.height * scale))))
@@ -352,10 +361,10 @@ def replace_pixels(data, pixels):
     return bytes(out)
 
 
-def render_injection(save_path, image, *, flip=True):
+def render_injection(save_path, image, *, flip=True, smooth=False):
     """Fit `image` onto the save's canvas and build the mip chain."""
     info = read_save(Path(save_path).read_bytes())
-    level0 = fit_image(image, info.width, flip=flip)
+    level0 = fit_image(image, info.width, flip=flip, smooth=smooth)
     return info, level0, build_mip_chain(level0, info.width)
 
 

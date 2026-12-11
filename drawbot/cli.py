@@ -212,6 +212,8 @@ def parse_image_mode(choice):
         return "rgb"
     if choice in ("4", "inject"):
         return "inject"
+    if choice in ("4.5", "4,5", "inject45", "inject 4.5"):
+        return "inject45"
     return None
 
 
@@ -223,6 +225,7 @@ def ask_image_mode():
     say("hint", t("image_mode_adaptive", path=mode_preview_path("adaptive")))
     say("hint", t("image_mode_rgb", path=mode_preview_path("rgb")))
     say("hint", t("image_mode_inject"))
+    say("hint", t("image_mode_inject45"))
     while True:
         mode = parse_image_mode(ask(t("ask_image_mode", default=DEFAULT_IMAGE_MODE)))
         if mode:
@@ -242,8 +245,12 @@ def ask_drawpixel_dir():
         say("warn", t("inject_no_folder", path=answer or DRAWPIXEL_DIR))
 
 
-def run_inject(grid):
-    """Write images/drawing.png into the newest drawing of this grid size."""
+def run_inject(grid, smooth=False):
+    """Write images/drawing.png into the newest drawing of this grid size.
+
+    `smooth` is mode 4.5: the picture is cropped square and shrunk with
+    Lanczos, the way inject_drawpixel.py does it.
+    """
     say("step", t("inject_overview"), gap=True)
     for key in ("inject_s1", "inject_s2", "inject_s3", "inject_s4", "inject_s5"):
         say("hint", t(key))
@@ -264,7 +271,7 @@ def run_inject(grid):
     try:
         image = Image.open(image_path)
         image.load()
-        info, level0, chain = render_injection(save_path, image, flip=True)
+        info, level0, chain = render_injection(save_path, image, flip=True, smooth=smooth)
         write_preview(level0, info.width, preview, flip=True)
     except (CanvasSaveError, OSError) as exc:
         say("problem", t("inject_bad_file", reason=exc))
@@ -276,7 +283,7 @@ def run_inject(grid):
         return
     if means_no(ask(t("ask_inject_flip"))):
         try:
-            info, level0, chain = render_injection(save_path, image, flip=False)
+            info, level0, chain = render_injection(save_path, image, flip=False, smooth=smooth)
             write_preview(level0, info.width, preview, flip=False)
         except (CanvasSaveError, OSError) as exc:
             say("problem", t("inject_bad_file", reason=exc))
@@ -325,9 +332,13 @@ def main():
         "adaptive": "Adaptive Diffusion",
         "rgb": "Enhanced RGB",
         "inject": t("inject_mode_name"),
+        "inject45": t("inject45_mode_name"),
     }[mode]))
     if mode == "inject":
         run_inject(grid)
+        return
+    if mode == "inject45":
+        run_inject(grid, smooth=True)
         return
     quantized_rgb, alpha_mask = prepared[mode]
     save_preview(quantized_rgb, alpha_mask, output_path=PREVIEW_PATH, scale=20, skip_background=SKIP_BACKGROUND)
