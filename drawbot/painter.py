@@ -52,7 +52,7 @@ def draw_pixels(groups, top_left, step_x, step_y, palette_box=None, palette_colo
 
     for color, pixels in sorted_groups:
         hex_color = "#{:02X}{:02X}{:02X}".format(*color)
-        say("draw", hex_color, gap=True, rgb=color)
+        say("draw", hex_color, rgb=color, rule=True)
         say("draw", t("square_count", count=len(pixels)), rgb=color)
 
         if esc_pressed():
@@ -60,7 +60,7 @@ def draw_pixels(groups, top_left, step_x, step_y, palette_box=None, palette_colo
         swatch_pos = reveal_swatch(palette_box, color, palette_colors) if palette_box else None
         if swatch_pos:
             swatch_x, swatch_y = swatch_pos
-            say("step", t("clicking_swatch"))
+            say("step", t("clicking_swatch"), rule=False)
             pg.click(swatch_x, swatch_y)
             # The first color's click can also focus the game, so click that swatch once more.
             # A color chosen by hand still uses that first turn.

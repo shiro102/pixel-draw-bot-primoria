@@ -11,6 +11,7 @@ from drawbot.canvas_save import (
     resolve_drawpixel_dir,
     commit_save,
     write_preview,
+    fit_image,
 )
 from drawbot.config import (
     DEFAULT_IMAGE_MODE,
@@ -24,6 +25,7 @@ from drawbot.config import (
     PREVIEW_PATH,
     SCREEN_OPTIONS,
     SKIP_BACKGROUND,
+    chosen_screen,
     use_screen,
 )
 from drawbot.console import ask, say
@@ -32,6 +34,14 @@ from drawbot.image_prep import group_pixels_by_color, prepare_image, save_previe
 from drawbot.painter import PaintingStopped, draw_pixels, paint_alignment_rows, save_paint_audit
 from drawbot.palette import calibrate_palette, load_palette_colors, locate_palette_box
 from drawbot.overlay import hide_canvas_box, show_canvas_box
+from drawbot.saved_positions import (
+    SAVED_POSITIONS_FILE,
+    as_point,
+    load_drawpixel_dir,
+    load_positions,
+    save_drawpixel_dir,
+    save_positions,
+)
 from drawbot.platform import capture_position, grid_from_canvas_corners
 
 
@@ -40,7 +50,7 @@ def ask_screen():
     say("step", t("choose_screen"), gap=True)
     for index, (width, height) in enumerate(SCREEN_OPTIONS, start=1):
         marker = t("usual") if (width, height) == DEFAULT_SCREEN else ""
-        say("hint", t("screen_option", index=index, width=width, height=height, marker=marker))
+        say("option", t("screen_option", index=index, width=width, height=height, marker=marker))
 
     while True:
         choice = fold(ask(t(
@@ -80,6 +90,30 @@ def ask_screen():
         say("warn", t("warn_screen", count=len(SCREEN_OPTIONS), sizes=sizes))
 
 
+def ask_use_saved_positions():
+    """Show positions saved last time. Return them if the user wants them, else None."""
+    saved = load_positions()
+    if not saved:
+        return None
+    width, height = saved["screen"]
+    say("step", t("saved_found"), gap=True)
+    say("hint", t("saved_screen", width=width, height=height))
+    say("hint", t("saved_top_left", x=saved["top_left"][0], y=saved["top_left"][1]))
+    say("hint", t("saved_bottom_right", x=saved["bottom_right"][0], y=saved["bottom_right"][1]))
+    if saved["palette_box"]:
+        left, top, right, bottom = saved["palette_box"]
+        say("hint", t("saved_palette", left=left, top=top, right=right, bottom=bottom))
+    else:
+        say("hint", t("saved_palette_none"))
+    while True:
+        choice = ask(t("ask_use_saved"))
+        if means_yes(choice):
+            return saved
+        if means_no(choice):
+            return None
+        say("warn", t("ask_use_saved"))
+
+
 def ask_grid():
     """
     Ask which canvas size to use before any image work starts.
@@ -88,7 +122,7 @@ def ask_grid():
     say("step", t("choose_canvas"), gap=True)
     for index, size in enumerate(GRID_OPTIONS, start=1):
         marker = t("usual") if size == DEFAULT_GRID else ""
-        say("hint", t("canvas_option", index=index, size=size, marker=marker))
+        say("option", t("canvas_option", index=index, size=size, marker=marker))
 
     while True:
         choice = fold(ask(t("ask_grid", count=len(GRID_OPTIONS), default=DEFAULT_GRID)))
@@ -159,8 +193,8 @@ def _rows_are_filled(top_left, step_x, step_y, grid, palette_box, palette):
 def ask_paint_mode():
     """Return True when the program should click each color itself."""
     say("step", t("choose_paint"), gap=True)
-    say("hint", t("paint_auto"))
-    say("hint", t("paint_manual"))
+    say("option", t("paint_auto"))
+    say("option", t("paint_manual"))
     while True:
         choice = ask(t("ask_paint"))
         if means_auto(choice):
@@ -196,7 +230,20 @@ def prepare_mode_previews(grid, palette):
             skip_background=SKIP_BACKGROUND,
         )
         prepared[mode] = (quantized_rgb, alpha_mask)
+    write_inject_preview(grid)
     return prepared
+
+
+def write_inject_preview(grid):
+    """Write the preview that mode 4 would produce. Returns False if it can't be made."""
+    try:
+        with Image.open(IMAGE_PATH) as image:
+            image.load()
+            level0 = fit_image(image, grid, flip=True, smooth=True)
+        write_preview(level0, grid, mode_preview_path("inject"), flip=True, scale=20)
+    except (OSError, ValueError):
+        return False
+    return True
 
 
 def parse_image_mode(choice):
@@ -204,6 +251,8 @@ def parse_image_mode(choice):
     choice = fold(choice)
     if not choice:
         return DEFAULT_IMAGE_MODE
+    if choice in ("0", "dark", "dark mode", "toi"):
+        return "dark"
     if choice in ("1", "oklab"):
         return "oklab"
     if choice in ("2", "adaptive", "adaptive diffusion"):
@@ -212,8 +261,6 @@ def parse_image_mode(choice):
         return "rgb"
     if choice in ("4", "inject"):
         return "inject"
-    if choice in ("4.5", "4,5", "inject45", "inject 4.5"):
-        return "inject45"
     return None
 
 
@@ -221,11 +268,11 @@ def ask_image_mode():
     """Choose direct OKLab, adaptive diffusion, Enhanced RGB, or save inject."""
     say("step", t("choose_image_mode"), gap=True)
     say("hint", t("previews_ready", path=f"{PREVIEW_DIR}/"))
-    say("hint", t("image_mode_oklab", path=mode_preview_path("oklab")))
-    say("hint", t("image_mode_adaptive", path=mode_preview_path("adaptive")))
-    say("hint", t("image_mode_rgb", path=mode_preview_path("rgb")))
-    say("hint", t("image_mode_inject"))
-    say("hint", t("image_mode_inject45"))
+    say("option", t("image_mode_dark", path=mode_preview_path("dark")))
+    say("option", t("image_mode_oklab", path=mode_preview_path("oklab")))
+    say("option", t("image_mode_adaptive", path=mode_preview_path("adaptive")))
+    say("option", t("image_mode_rgb", path=mode_preview_path("rgb")))
+    say("option", t("image_mode_inject", path=mode_preview_path("inject")))
     while True:
         mode = parse_image_mode(ask(t("ask_image_mode", default=DEFAULT_IMAGE_MODE)))
         if mode:
@@ -237,19 +284,30 @@ def ask_drawpixel_dir():
     """Ask for the DrawPixel folder until a real one is typed. Enter uses the default."""
     say("step", t("inject_step_folder"), gap=True)
     say("hint", t("inject_folder_hint", path=DRAWPIXEL_DIR))
+    remembered = load_drawpixel_dir()
+    if remembered and not resolve_drawpixel_dir(remembered):
+        remembered = None
     while True:
-        answer = ask(t("ask_inject_dir", default=DRAWPIXEL_DIR))
-        folder = resolve_drawpixel_dir(answer or DRAWPIXEL_DIR)
+        if remembered:
+            answer = ask(t("ask_inject_dir_saved", default=remembered))
+        else:
+            answer = ask(t("ask_inject_dir"))
+        if not answer and remembered:
+            answer = remembered
+        if not answer:
+            continue
+        folder = resolve_drawpixel_dir(answer)
         if folder:
+            save_drawpixel_dir(folder)
             return folder
-        say("warn", t("inject_no_folder", path=answer or DRAWPIXEL_DIR))
+        say("warn", t("inject_no_folder", path=answer))
 
 
-def run_inject(grid, smooth=False):
+def run_inject(grid):
     """Write images/drawing.png into the newest drawing of this grid size.
 
-    `smooth` is mode 4.5: the picture is cropped square and shrunk with
-    Lanczos, the way inject_drawpixel.py does it.
+    The picture is cropped square and shrunk with Lanczos, the way
+    inject_drawpixel.py does it.
     """
     say("step", t("inject_overview"), gap=True)
     for key in ("inject_s1", "inject_s2", "inject_s3", "inject_s4", "inject_s5"):
@@ -267,12 +325,12 @@ def run_inject(grid, smooth=False):
     save_path = latest[0]
     say("ok", t("inject_latest", name=save_path.name, path=str(folder)), gap=True)
 
-    preview = Path(PREVIEW_DIR) / "preview_inject.png"
+    preview = Path(mode_preview_path("inject"))
     try:
         image = Image.open(image_path)
         image.load()
-        info, level0, chain = render_injection(save_path, image, flip=True, smooth=smooth)
-        write_preview(level0, info.width, preview, flip=True)
+        info, level0, chain = render_injection(save_path, image, flip=True, smooth=True)
+        write_preview(level0, info.width, preview, flip=True, scale=20)
     except (CanvasSaveError, OSError) as exc:
         say("problem", t("inject_bad_file", reason=exc))
         return
@@ -283,8 +341,8 @@ def run_inject(grid, smooth=False):
         return
     if means_no(ask(t("ask_inject_flip"))):
         try:
-            info, level0, chain = render_injection(save_path, image, flip=False, smooth=smooth)
-            write_preview(level0, info.width, preview, flip=False)
+            info, level0, chain = render_injection(save_path, image, flip=False, smooth=True)
+            write_preview(level0, info.width, preview, flip=False, scale=20)
         except (CanvasSaveError, OSError) as exc:
             say("problem", t("inject_bad_file", reason=exc))
             return
@@ -303,9 +361,14 @@ def run_inject(grid, smooth=False):
 
 def main():
     choose_language()
-    width, height = ask_screen()
+    saved = ask_use_saved_positions()
+    if saved:
+        width, height = saved["screen"]
+        use_screen(width, height)
+    else:
+        width, height = ask_screen()
     say("ok", t("using_screen", width=width, height=height), gap=True)
-    say("hint", t("hint_scale"), gap=True)
+    say("warn", t("hint_scale"))
     say("hint", t("hint_saved", path=PALETTE_FILE))
     say("hint", t("hint_saved_wrong", path=PALETTE_FILE))
     grid = ask_grid()
@@ -328,17 +391,14 @@ def main():
     prepared = prepare_mode_previews(grid, palette)
     mode = ask_image_mode()
     say("ok", t("using_image_mode", mode={
+        "dark": "Dark mode",
         "oklab": "OKLab",
         "adaptive": "Adaptive Diffusion",
         "rgb": "Enhanced RGB",
         "inject": t("inject_mode_name"),
-        "inject45": t("inject45_mode_name"),
     }[mode]))
     if mode == "inject":
         run_inject(grid)
-        return
-    if mode == "inject45":
-        run_inject(grid, smooth=True)
         return
     quantized_rgb, alpha_mask = prepared[mode]
     save_preview(quantized_rgb, alpha_mask, output_path=PREVIEW_PATH, scale=20, skip_background=SKIP_BACKGROUND)
@@ -353,7 +413,17 @@ def main():
     say("ok", t("colors_to_paint", count=len(groups)), gap=True)
     say("ok", t("squares_to_click", count=total_pixels))
 
-    while True:
+    if saved:
+        corner_top_left = as_point(saved["top_left"])
+        corner_bottom_right = as_point(saved["bottom_right"])
+        top_left, step_x, step_y = grid_from_canvas_corners(
+            corner_top_left, corner_bottom_right, grid,
+        )
+        _report_measured_step(step_x, step_y)
+        if palette_box is None:
+            palette_box = saved["palette_box"]
+
+    while not saved:
         say("step", t("mark_canvas"), gap=True)
         say("hint", t("hint_scale_best"))
         corner_top_left = capture_position(t("hover_top_left"), keep_box=True)
@@ -376,9 +446,17 @@ def main():
         if _rows_are_filled(top_left, step_x, step_y, grid, palette_box, palette):
             break
 
+    def remember():
+        if save_positions(chosen_screen(), corner_top_left, corner_bottom_right, palette_box):
+            say("ok", t("saved_written", path=SAVED_POSITIONS_FILE))
+
+    remember()
+
     if ask_paint_mode():
         if palette_box is None and palette:
             palette_box = locate_palette_box()
+            if palette_box is not None:
+                remember()
         elif palette_box is None:
             hide_canvas_box()
             say("warn", "No palette was loaded for this preview. Restart with a calibrated palette for automatic color selection.")

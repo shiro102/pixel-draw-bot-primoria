@@ -75,7 +75,7 @@ class _RedBox:
         root.configure(bg=_KEY_COLOR)
         root.geometry(
             f"{window['width']}x{window['height']}"
-            f"{window['left']:+d}{window['top']:+d}"
+            f"+{window['left']}+{window['top']}"
         )
         canvas = tk.Canvas(
             root,
@@ -123,3 +123,90 @@ def hide_canvas_box():
     _current = None
     if overlay is not None:
         overlay.close()
+
+
+class Crosshair:
+    """Full-screen click-through crosshair that follows the mouse tip.
+
+    It runs in its own thread, so it stays live while the program waits for Enter.
+    A small gap around the tip keeps the exact pixel visible.
+    """
+
+    GAP = 2
+    ARM = 12
+    COLOR = "#00ff00"
+
+    def __init__(self):
+        import threading
+
+        self._stop = threading.Event()
+        self._ready = threading.Event()
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+        self._ready.wait(2)
+
+    def _run(self):
+        root = None
+        try:
+            user32 = ctypes.windll.user32
+            left = user32.GetSystemMetrics(76)
+            top = user32.GetSystemMetrics(77)
+            width = user32.GetSystemMetrics(78)
+            height = user32.GetSystemMetrics(79)
+
+            root = tk.Tk()
+            root.overrideredirect(True)
+            root.attributes("-topmost", True)
+            root.attributes("-transparentcolor", _KEY_COLOR)
+            root.configure(bg=_KEY_COLOR)
+            root.geometry(f"{width}x{height}+{left}+{top}")
+            canvas = tk.Canvas(root, width=width, height=height, bg=_KEY_COLOR,
+                               highlightthickness=0, bd=0)
+            canvas.pack()
+            horizontal = [canvas.create_line(0, 0, 0, 0, fill=self.COLOR) for _ in range(2)]
+            vertical = [canvas.create_line(0, 0, 0, 0, fill=self.COLOR) for _ in range(2)]
+            root.update_idletasks()
+            root.update()
+            hwnd = root.winfo_id()
+            parent = user32.GetParent(hwnd)
+            _make_click_through(parent or hwnd)
+            root.lift()
+
+            class _Point(ctypes.Structure):
+                _fields_ = [("x", ctypes.c_long), ("y", ctypes.c_long)]
+
+            point = _Point()
+            gap, arm = self.GAP, self.ARM
+            self._ready.set()
+            while not self._stop.is_set():
+                user32.GetCursorPos(ctypes.byref(point))
+                x, y = point.x - left, point.y - top
+                canvas.coords(horizontal[0], x - gap - arm, y, x - gap, y)
+                canvas.coords(horizontal[1], x + gap + 1, y, x + gap + 1 + arm, y)
+                canvas.coords(vertical[0], x, y - gap - arm, x, y - gap)
+                canvas.coords(vertical[1], x, y + gap + 1, x, y + gap + 1 + arm)
+                root.update()
+                self._stop.wait(0.016)
+        except Exception:
+            pass
+        finally:
+            self._ready.set()
+            if root is not None:
+                try:
+                    root.destroy()
+                except Exception:
+                    pass
+
+    def close(self):
+        self._stop.set()
+        self._thread.join(1)
+
+
+def start_crosshair():
+    """Show a crosshair on the mouse tip. Returns a handle with close(), or None."""
+    try:
+        return Crosshair()
+    except Exception:
+        return None
+
+

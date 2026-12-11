@@ -26,6 +26,7 @@ class CapturePositionTests(unittest.TestCase):
              patch("drawbot.platform.say"), \
              patch("drawbot.platform.time.sleep"), \
              patch("drawbot.platform.pg.position", return_value=SimpleNamespace(x=1, y=2)), \
+             patch("drawbot.overlay.start_crosshair", return_value=None), \
              patch("drawbot.overlay.hide_canvas_box") as hide:
             capture_position("hover", countdown=1, keep_box=keep_box)
         return hide

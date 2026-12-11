@@ -421,7 +421,6 @@ def capture_palette_view():
 def locate_palette_box():
     """Find the on-screen hex table without reading its colors again."""
     say("step", t("automatic_mode"), gap=True)
-    say("warn", t("automatic_warn"))
     say("hint", t("colors_saved_in", path=PALETTE_FILE))
     captured = capture_palette_view()
     if captured is None:

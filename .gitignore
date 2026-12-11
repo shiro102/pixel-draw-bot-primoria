@@ -1,4 +1,6 @@
 __pycache__/
+saved_positions.json
 *.pyc
 .superpowers/
 docs/superpowers/
+saved_settings.json

@@ -247,6 +247,8 @@ def quantize_adaptive(image, palette, alpha_mask=None):
 def map_image_to_palette(image, palette, mode=DEFAULT_IMAGE_MODE, *, alpha_mask=None):
     if mode == "oklab":
         return quantize_oklab(image, palette)
+    if mode == "dark":
+        return quantize_oklab(image.convert("L").convert("RGB"), palette)
     if mode == "adaptive":
         return quantize_adaptive(image, palette, alpha_mask=alpha_mask)
     if mode == "rgb":

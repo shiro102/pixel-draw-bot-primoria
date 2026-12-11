@@ -11,11 +11,13 @@ _COLORS = {
     "ok": "32",
     "draw": "35",
     "hint": "90",
+    "option": "96",
     "warn": "91",
     "problem": "31",
 }
 
 _ANSI = False
+_DIVIDER = "-" * 70
 
 
 def _enable_color():
@@ -50,11 +52,20 @@ def _paint(kind, text, rgb=None):
     return f"{painted_tag} {text}"
 
 
-def say(kind, text, *, gap=False, rgb=None):
-    """Print text with a tag. A blank line comes before a new stage, a warning, or a problem."""
+def say(kind, text, *, gap=False, rgb=None, rule=None):
+    """Print text with a tag. A blank line comes before a new stage, a warning, or a problem.
+
+    A dashed line comes before each step. `rule` overrides that: True forces the
+    line on any kind, False leaves it off.
+    """
     if kind == "warn":
         text = str(text).upper()
-    if gap or kind in ("warn", "problem"):
+    if rule is None:
+        rule = kind == "step"
+    if rule:
+        print()
+        print(_DIVIDER if not _ANSI else f"\033[{_COLORS['step']}m{_DIVIDER}\033[0m")
+    elif gap or kind in ("warn", "problem"):
         print()
     for line in str(text).splitlines() or [""]:
         print(_paint(kind, line, rgb=rgb))

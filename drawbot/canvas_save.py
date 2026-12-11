@@ -89,7 +89,7 @@ def fit_image(image, size, *, flip=True, smooth=False):
     `flip` stores row 0 at the bottom, which is Unity's first row, so the
     top of the picture stays on top of the canvas.
 
-    `smooth` (mode 4.5) follows inject_drawpixel.py: honor the photo's
+    `smooth` (mode 4) follows inject_drawpixel.py: honor the photo's
     rotation, center-crop to a square, and shrink with Lanczos so edges
     blend instead of staircasing.
     """
@@ -433,8 +433,14 @@ def commit_save(save_path, pixels):
     return backup
 
 
-def write_preview(level0, size, preview_path, *, flip):
-    """Write the canvas top-up, with empty cells left transparent."""
+def write_preview(level0, size, preview_path, *, flip, scale=1):
+    """Write the canvas top-up, with empty cells left transparent.
+
+    `scale` enlarges each cell with nearest-neighbor so the pixels stay sharp.
+    """
     path = Path(preview_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    display_image(level0, size, flip=flip).save(path)
+    image = display_image(level0, size, flip=flip)
+    if scale > 1:
+        image = image.resize((size * scale, size * scale), Image.NEAREST)
+    image.save(path)

@@ -44,7 +44,7 @@ def chosen_screen():
 
 
 GRID_OPTIONS = (16, 32, 64, 128)
-DEFAULT_GRID = 32
+DEFAULT_GRID = 128
 # Total canvas span in screen pixels at 110% height scale.
 # A 128 grid measures about 6.0 px per cell (span = 768 px). The canvas keeps
 # that on-screen size for both game-window sizes.
@@ -96,7 +96,7 @@ PAINT_AUDIT_PATH = "images/paint_audit.csv"
 PAINT_CAPTURE_PATH = "images/paint_capture.png"
 
 # Image quantization modes
-IMAGE_MODES = ("oklab", "adaptive", "rgb")
+IMAGE_MODES = ("dark", "oklab", "adaptive", "rgb")
 DEFAULT_IMAGE_MODE = "oklab"
 OKLAB_LIGHTNESS_WEIGHT = 1.15
 DIFFUSION_STRENGTH = 0.85
