@@ -359,8 +359,32 @@ def run_inject(grid):
     say("hint", t("inject_local_note"))
 
 
+def ask_what_next():
+    """After a run: return 'again', 'new' or 'exit'."""
+    say("step", t("what_next"), gap=True)
+    say("option", t("next_again"))
+    say("option", t("next_new"))
+    say("option", t("next_exit"))
+    while True:
+        choice = fold(ask(t("ask_next")))
+        if choice in ("1", "again", "same"):
+            return "again"
+        if choice in ("2", "new", "new session"):
+            return "new"
+        if choice in ("3", "exit", "quit", "q"):
+            return "exit"
+        say("warn", t("ask_next"))
+
+
 def main():
     choose_language()
+    while True:
+        if not _session():
+            return
+
+
+def _session():
+    """One full session. Returns True to start a new session, False to exit."""
     saved = ask_use_saved_positions()
     if saved:
         width, height = saved["screen"]
@@ -386,7 +410,7 @@ def main():
 
     if not palette:
         say("warn", t("palette_required"))
-        return
+        return False
 
     prepared = prepare_mode_previews(grid, palette)
     mode = ask_image_mode()
@@ -397,6 +421,21 @@ def main():
         "rgb": "Enhanced RGB",
         "inject": t("inject_mode_name"),
     }[mode]))
+    cal = {}
+    first = True
+    while True:
+        if not first:
+            prepared = prepare_mode_previews(grid, palette)
+        first = False
+        _paint_once(mode, grid, palette, palette_box, saved, prepared, cal)
+        palette_box = cal.get("palette_box", palette_box)
+        choice = ask_what_next()
+        if choice != "again":
+            return choice == "new"
+
+
+def _paint_once(mode, grid, palette, palette_box, saved, prepared, cal):
+    """Prepare, calibrate (first time only) and paint one picture."""
     if mode == "inject":
         run_inject(grid)
         return
@@ -413,6 +452,43 @@ def main():
     say("ok", t("colors_to_paint", count=len(groups)), gap=True)
     say("ok", t("squares_to_click", count=total_pixels))
 
+    if not cal:
+        result = _calibrate(grid, palette, palette_box, saved)
+        if result is None:
+            return
+        cal.update(result)
+    top_left, step_x, step_y = cal["top_left"], cal["step_x"], cal["step_y"]
+    palette_box = cal["palette_box"]
+    show_canvas_box(*cal["corners"])
+
+    say("hint", t("hint_esc_stop"))
+    ask(t("ask_start"))
+    hide_canvas_box()
+    try:
+        draw_pixels(
+            groups,
+            top_left,
+            step_x,
+            step_y,
+            palette_box=palette_box,
+            palette_colors=palette,
+        )
+    except PaintingStopped as exc:
+        say("warn", t("painting_stopped"), gap=True)
+        if str(exc):
+            say("warn", str(exc))
+        return
+
+    try:
+        save_paint_audit(groups, top_left, step_x, step_y, grid)
+    except Exception as exc:
+        say("warn", f"Could not save canvas audit: {exc}")
+
+    say("ok", t("painting_finished"), gap=True)
+
+
+def _calibrate(grid, palette, palette_box, saved):
+    """Mark the canvas and palette. Returns the settings dict, or None if it can't go on."""
     if saved:
         corner_top_left = as_point(saved["top_left"])
         corner_bottom_right = as_point(saved["bottom_right"])
@@ -460,34 +536,15 @@ def main():
         elif palette_box is None:
             hide_canvas_box()
             say("warn", "No palette was loaded for this preview. Restart with a calibrated palette for automatic color selection.")
-            return
+            return None
         if palette_box is None:
             say("hint", t("hint_table_unset"))
     else:
         palette_box = None
         say("hint", t("hint_click_yourself"))
 
-    say("hint", t("hint_esc_stop"))
-    ask(t("ask_start"))
-    hide_canvas_box()
-    try:
-        draw_pixels(
-            groups,
-            top_left,
-            step_x,
-            step_y,
-            palette_box=palette_box,
-            palette_colors=palette,
-        )
-    except PaintingStopped as exc:
-        say("warn", t("painting_stopped"), gap=True)
-        if str(exc):
-            say("warn", str(exc))
-        return
-
-    try:
-        save_paint_audit(groups, top_left, step_x, step_y, grid)
-    except Exception as exc:
-        say("warn", f"Could not save canvas audit: {exc}")
-
-    say("ok", t("painting_finished"), gap=True)
+    return {
+        "top_left": top_left, "step_x": step_x, "step_y": step_y,
+        "corners": (corner_top_left, corner_bottom_right),
+        "palette_box": palette_box,
+    }
